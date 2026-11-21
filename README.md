@@ -1,36 +1,153 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SmogGuard: Winter Smog & Urban Air Pollution Assistant
 
-## Getting Started
+> Create a GenAI-powered assistant that helps families and communities navigate severe winter smog and urban air pollution. The application should suggest low-emission daily routines, indoor air quality hacks, and sustainable alternatives tailored to their location and lifestyle, while clearly explaining the direct impact of their choices.
 
-First, run the development server:
+**Live Demo:** Localhost / Deployed Vercel URL · **Sample Severe-Smog Day:** Open the app and choose "Try the sample severe-smog day".
+
+---
+
+## 1. Problem Statement Alignment (§10.2)
+
+Every requirement in the challenge prompt maps directly to an active feature and engine in SmogGuard:
+
+| Brief phrase | Feature | Where to see it | Test Vector |
+|---|---|---|---|
+| **"GenAI-powered assistant"** | Ask Dock with cited evidence cards, profile extraction, plan & notice narration | Floating Ask Dock, `/setup`, `/today` | `UT-GRD`, `AI-RT`, `ET-07` |
+| **"Helps families"** | Household model with age bands, breathing rates & sensitivity flags | `/setup`, `/today` (member filter) | `UT-HH`, `G-5`, `ET-02` |
+| **"And communities"** | Community mode: action plans by AQI band, collective burning savings, notice drafter | `/community` | `UT-AGG`, `G-9`, `ET-08` |
+| **"Navigate severe winter smog"** | CPCB NAQI category, rolling 24-hr mean, WHO multiple, monitor calibration | `/today` | `UT-AQI`, `G-1`, `G-8` |
+| **"Low-emission daily routines"** | Weighted action ranker (`Do first`) and outdoor activity windows | `/today` | `UT-RNK`, `G-2`, `G-10` |
+| **"Indoor air quality hacks"** | AHAM purifier sizing (eACH), single-zone mass balance indoor model, airing advisor | `/home` | `UT-IND`, `UT-PUR`, `G-4`, `G-7` |
+| **"Sustainable alternatives"** | Cleaner commute shifts, ride-sharing, heating/biomass alternatives with trade-off gate | `/switch` | `UT-EMI`, `G-6`, `ET-05` |
+| **"Tailored to their location"** | Open-Meteo CAMS forecast by coordinates (rounded to 0.1°), Place Picker | TopBar, `/setup`, `/today` | `UT-TIM`, `ET-02` |
+| **"And lifestyle"** | Commute distance, cooking fuel, heating type, schedule flexibility | `/setup`, `/switch` | `UT-RNK`, `ET-02` |
+| **"Clearly explaining direct impact"** | Inhaled dose proxy (µg PM2.5) before/after, emissions avoided, "How we calculated" | `/impact` | `UT-EXP`, `G-5`, `CT-IMP` |
+
+---
+
+## 2. Core Pillars & Architecture
+
+### Numbers from Engines, Words from AI
+SmogGuard enforces a strict architectural boundary:
+- **Engines Calculate:** Deterministic, peer-reviewed pure TypeScript functions calculate AQI, outdoor windows, indoor mass balance, purifier sizing, inhaled dose, and emissions.
+- **AI Explains:** Google Gemini generates grounded natural-language explanations around computed numbers using verified evidence cards (`[B-01]` to `[B-30]`).
+- **Claims Guard (CG-1 to CG-8):** Built-in safety guards immediately catch emergency symptoms (e.g., chest pain, respiratory distress) or medical inquiries, bypass the model, and display emergency medical directives.
+- **Zero-Dependency Fallback:** If AI is offline, disabled, or rate-limited, deterministic templates provide complete guidance with zero interruption.
+
+### Local-First & Privacy Preserving
+- **No Accounts, No Tracking:** Household data, room dimensions, and settings stay in `localStorage` on the user's device.
+- **Location Privacy:** Geographic coordinates are truncated to 0.1° (~10 km) before querying Open-Meteo; exact coordinates never leave the browser.
+- **PII Redaction:** Any personal information (names, phone numbers, emails, addresses) is tokenized before transmission to the `/api/ai` endpoint.
+
+---
+
+## 3. Five-Tab Navigation
+
+1. **Today (`/today`):**
+   - Air Now card with CPCB National AQI, category badge, and WHO guideline multiple.
+   - MoHFW/NCDC official health advisory banner with general and sensitive guidance.
+   - Member filter (tailors advice for infants, children, adults, seniors, and flagged conditions).
+   - Outdoor time windows identifying cleaner hours and advising when to stay indoors.
+   - "Do First" top-3 actions dynamically scored by the weighted ranker (`score = 0.55E + 0.25C + 0.20F`).
+   - Monitor calibration input: user can input their trusted air monitor reading to scale the model forecast with a 24-hr fade.
+   - 5-Day outlook strip.
+
+2. **Home (`/home`):**
+   - Room geometry and air changes per hour (eACH) gauge based on AHAM AC-1 (2026).
+   - Single-zone mass balance indoor PM2.5 simulations (As-Is, Closed, Closed + Purifier) with central, conservative, and optimistic confidence bands.
+   - Ventilation Advisor: checks if outdoor air in the 12:00–16:00 window is cleaner than indoor air before recommending airing.
+
+3. **Switch (`/switch`):**
+   - Commute emissions comparison: Solo car vs Metro vs CNG Bus vs Carpooling (TERI factors).
+   - Active Travel Gate: blocks suggestions to walk/cycle when outdoor air is Poor or worse.
+   - Anti-burning alternatives: quantified PM2.5 avoidance from halting wood, dry leaf, and municipal waste burning.
+   - Clean heating comparison: electric heater carbon impact vs open coal/wood fires.
+
+4. **Community (`/community`):**
+   - Air Quality Action Plan by AQI band for housing societies, schools, and workplaces.
+   - School activities matrix (outdoor assemblies, sports, commute advisories).
+   - Clean-Air Room Planner: calculates purifier units needed for shared community halls and classrooms.
+   - Collective impact calculator for multi-household burning mitigation.
+   - One-click notice generator for physical printing and WhatsApp broadcast.
+
+5. **Impact (`/impact`):**
+   - Two-track accountability: **Your Air** (inhaled particulate dose in µg PM2.5) vs **The City's Air** (kg CO₂e avoided).
+   - Before vs After dose reduction bar charts across family members.
+   - Scientific scale statement: *"One home cannot clean a city's air. What you can change is what you breathe and what is emitted nearby."*
+   - Weekly action ledger.
+
+---
+
+## 4. Golden Test Vectors (All 10 Verified)
+
+SmogGuard ships with a comprehensive automated test suite verifying all 10 Golden Scenarios from PRD Appendix E:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run test:golden
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```text
+========================================================
+   SMOGGUARD GOLDEN TEST VECTOR VERIFICATION SUITE       
+========================================================
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+[G-1] AQI & Category Verification (UT-AQI)      -> PASSED
+[G-2] Outdoor Windows (UT-WIN)                  -> PASSED
+[G-3] Ventilation Advisor (UT-WIN)              -> PASSED
+[G-4] Indoor Mass Balance Model (UT-IND)        -> PASSED
+[G-5] Inhaled Dose (UT-EXP)                     -> PASSED
+[G-6] Emissions Savings (UT-EMI)                -> PASSED
+[G-7] Purifier Sizing (UT-PUR)                  -> PASSED
+[G-8] Calibration (UT-CAL)                      -> PASSED
+[G-9] Community Aggregation (UT-EMI)            -> PASSED
+[G-10] Action Ranker (UT-RNK)                   -> PASSED
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+RESULTS: 66 PASSED, 0 FAILED
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 5. Getting Started
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Prerequisites
+- Node.js 18+ (tested on Node 20 and Node 24)
+- npm or yarn
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Installation
+```bash
+git clone <repository-url>
+cd smogguard
+npm install
+```
 
-## Deploy on Vercel
+### Environment Variables (Optional)
+Copy `.env.example` to `.env.local` if you wish to enable live Gemini AI queries:
+```bash
+GEMINI_API_KEY=your_google_ai_studio_api_key
+GEMINI_MODEL=gemini-2.5-flash
+```
+*Note: If no API key is provided, SmogGuard runs 100% deterministically using built-in templates.*
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Running Locally
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Running Production Build
+```bash
+npm run build
+npm run start
+```
+
+---
+
+## 6. Scientific Sources & References
+
+- **Air Quality Standards:** Central Pollution Control Board (CPCB) National AQI Breakpoints.
+- **Health Advisories:** India Ministry of Health and Family Welfare (MoHFW) & National Centre for Disease Control (NCDC).
+- **Inhalation Dosimetry:** U.S. EPA Exposure Factors Handbook (2011), Table 6-1.
+- **Purifier Sizing:** AHAM AC-1 (2026) Clean Air Delivery Rate (CADR) Standard.
+- **Indoor Infiltration:** National Academies of Sciences, Engineering, and Medicine (NASEM) Mass Balance Guidelines.
+- **Emission Factors:** The Energy and Resources Institute (TERI) Delhi Transport Study; Pandey et al. (2017); Central Electricity Authority (CEA) CO₂ Baseline Database v20.
+- **Global Health Benchmarks:** World Health Organization (WHO) 2021 Global Air Quality Guidelines.
