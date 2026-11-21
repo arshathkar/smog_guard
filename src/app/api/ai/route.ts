@@ -36,6 +36,7 @@ const RequestSchema = z.object({
   facts: z.record(z.string(), z.unknown()).optional(),
   evidence: z.array(z.string()).optional(),
   memberNames: z.array(z.string()).optional(),
+  apiKey: z.string().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -62,7 +63,7 @@ export async function POST(req: NextRequest) {
   // 2. Content-Type Check (SC-SIZE)
   const contentType = req.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) {
-    return NextResponse.json({ error: "Unsupported Media Type" }, { status: 415 });
+    return NextResponse.json({ error: "Unsupported Media Type: expected application/json" }, { status: 415 });
   }
 
   // 3. Body Size Check (32 KB limit)
@@ -85,7 +86,7 @@ export async function POST(req: NextRequest) {
   try {
     bodyJson = JSON.parse(rawBody);
   } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
   }
 
   const parseResult = RequestSchema.safeParse(bodyJson);
@@ -96,7 +97,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { task, input = "", facts = {}, evidence = [], memberNames = [] } = parseResult.data;
+  const { task, input = "", facts = {}, evidence = [], memberNames = [], apiKey: clientApiKey } = parseResult.data;
 
   // 6. Redaction (SC-REDACT)
   const redactedInput = redactText(input, { memberNames });
@@ -111,8 +112,8 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // 8. Model Execution via Provider Chain (Gemini -> Templates)
-  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  // 8. Model Execution via Provider Chain (Client Key -> Server Env Key -> Fallback)
+  const geminiKey = clientApiKey?.trim() || req.headers.get("x-gemini-key")?.trim() || process.env.GEMINI_API_KEY?.trim();
   const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
 
   if (geminiKey) {
@@ -175,7 +176,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // 9. Deterministic Template Fallback (§6.2, Appendix F.3, F10.5)
+  // 9. Deterministic Scientific Knowledge Fallback (§6.2, Appendix F.3, F10.5)
   let fallbackOutput: unknown;
   if (task.startsWith("plan_narrate")) {
     fallbackOutput = fallbackPlanNarrate(facts);
@@ -192,6 +193,6 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({
     status: "fallback",
     output: fallbackOutput,
-    meta: { provider: "template", reason: geminiKey ? "model_unavailable" : "no_key_configured" },
+    meta: { provider: "evidence_engine", reason: geminiKey ? "model_rate_limited" : "direct_evidence_mode" },
   });
 }

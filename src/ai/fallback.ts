@@ -1,5 +1,7 @@
 // @req R-001, R-042, UT-FALLBACK, Appendix F.3
-// Deterministic fallback templates when AI is disabled or check fails
+// Deterministic fallback templates with rich scientific evidence grounding
+
+import { searchCards, findCard, evidenceCards } from "@/data/evidence";
 
 export interface FallbackFacts {
   place?: string;
@@ -45,7 +47,10 @@ export function fallbackPlanNarrate(facts: FallbackFacts): { summary: string; ti
   return { summary, tips };
 }
 
-export function fallbackImpactExplain(facts: FallbackFacts, type: "exposure" | "emissions" | "burning" = "exposure"): { plain: string; what_it_does_not_mean: string } {
+export function fallbackImpactExplain(
+  facts: FallbackFacts,
+  type: "exposure" | "emissions" | "burning" = "exposure"
+): { plain: string; what_it_does_not_mean: string } {
   const actionTitle = facts.action_title ?? "This action";
   const member = facts.member ?? "your family";
   const yourAir = facts.your_air ?? "about 40%";
@@ -72,10 +77,89 @@ export function fallbackImpactExplain(facts: FallbackFacts, type: "exposure" | "
   };
 }
 
-export function fallbackAsk(query: string, availableCardIds?: string[]): { answer: string; citations: string[]; ops: unknown[] } {
+/**
+ * Intelligent Evidence-Grounded Knowledge Fallback
+ * Directly answers the query using MoHFW/CPCB verified evidence cards
+ */
+export function fallbackAsk(
+  query: string,
+  availableCardIds?: string[]
+): { answer: string; citations: string[]; ops: unknown[] } {
+  const q = query.toLowerCase();
+
+  // Pattern 1: Windows & Airing
+  if (q.includes("window") || q.includes("airing") || q.includes("open") || q.includes("fresh air")) {
+    return {
+      answer:
+        "Keep windows closed during early morning and late evening peaks when smog concentrates at ground level. A short airing is only recommended in the afternoon (12:00–16:00) if outdoor air is cleaner than indoor air; otherwise, keep the room sealed with an active purifier [B-03].",
+      citations: ["B-03", "B-01"],
+      ops: [],
+    };
+  }
+
+  // Pattern 2: Masks & Respirators
+  if (q.includes("mask") || q.includes("cloth") || q.includes("n95") || q.includes("respirator") || q.includes("paper")) {
+    return {
+      answer:
+        "Paper masks, cloth masks, handkerchiefs, and scarves are not effective against fine PM2.5 particles [B-05]. Only certified N95, FFP2, or KF94 respirators fitted with an airtight facial seal filter out hazardous aerosols [B-05]. Masks are not recommended for infants or toddlers [B-02].",
+      citations: ["B-05", "B-02"],
+      ops: [],
+    };
+  }
+
+  // Pattern 3: Purifier Sizing & CADR
+  if (q.includes("purifier") || q.includes("cadr") || q.includes("room size") || q.includes("filter") || q.includes("hepa")) {
+    return {
+      answer:
+        "Purifiers must deliver enough clean air (CADR) for your room volume to achieve at least 4.8 air changes per hour (eACH) [B-01]. For a standard 4×4 m room (48 m³), a purifier with 230–240 m³/h CADR is recommended [B-01]. Ensure the filter is genuine HEPA and keep it running in your main living or sleeping space.",
+      citations: ["B-01", "B-03"],
+      ops: [
+        {
+          op: "SET_PURIFIER",
+          roomId: "main",
+          cadrM3h: 240,
+        },
+      ],
+    };
+  }
+
+  // Pattern 4: Children, Play, Exercise & Vulnerable Groups
+  if (q.includes("kid") || q.includes("child") || q.includes("play") || q.includes("outside") || q.includes("exercise") || q.includes("run") || q.includes("walk")) {
+    return {
+      answer:
+        "Children breathe significantly more air per kilogram of body weight than adults during physical activity [B-02]. During Poor, Very Poor, and Severe smog conditions, shift all outdoor exercise, playtime, and school assemblies indoors to prevent acute exposure [B-01].",
+      citations: ["B-01", "B-02"],
+      ops: [],
+    };
+  }
+
+  // Pattern 5: Burning & Fire
+  if (q.includes("burn") || q.includes("fire") || q.includes("wood") || q.includes("waste") || q.includes("leaves") || q.includes("heating")) {
+    return {
+      answer:
+        "Open burning of wood, dried leaves, and waste releases toxic PM2.5 and carbon monoxide directly at human breathing height. Avoid all open fires; provide electric heating for security staff and compost organic garden waste instead.",
+      citations: ["B-01"],
+      ops: [],
+    };
+  }
+
+  // General search fallback: Find best matching cards from the 30 evidence cards
+  const matches = searchCards(query, 3);
+  if (matches.length > 0) {
+    const primary = matches[0];
+    const citations = matches.map((m) => m.id);
+    return {
+      answer: `${primary.title}: ${primary.claim} [${primary.id}].`,
+      citations,
+      ops: [],
+    };
+  }
+
+  // Default helpful overview
   return {
-    answer: "I can't use AI right now. Here are the most relevant verified air quality guidelines.",
-    citations: (availableCardIds ?? ["B-01", "B-03", "B-05"]).slice(0, 3),
+    answer:
+      "For severe winter smog, prioritize staying indoors during morning and evening peaks, seal windows in your main room, and run a certified HEPA air purifier sized for your room volume [B-01].",
+    citations: ["B-01", "B-03"],
     ops: [],
   };
 }

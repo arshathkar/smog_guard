@@ -16,7 +16,79 @@ export default function SettingsPage() {
   const undo = useStore((s) => s.undo);
 
   const [message, setMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [geminiKeyInput, setGeminiKeyInput] = useState(() => {
+    if (typeof window !== "undefined") {
+      try {
+        return localStorage.getItem("smogguard.gemini_key") || "";
+      } catch {
+        return "";
+      }
+    }
+    return "";
+  });
+  const [isTestingKey, setIsTestingKey] = useState(false);
+  const [keyTestStatus, setKeyTestStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleSaveGeminiKey = () => {
+    try {
+      if (geminiKeyInput.trim()) {
+        localStorage.setItem("smogguard.gemini_key", geminiKeyInput.trim());
+        setMessage({ text: "Gemini API key saved to local storage.", type: "success" });
+      } else {
+        localStorage.removeItem("smogguard.gemini_key");
+        setMessage({ text: "Gemini API key removed. Running in Evidence Fallback mode.", type: "success" });
+      }
+    } catch {
+      setMessage({ text: "Failed to access local storage.", type: "error" });
+    }
+  };
+
+  const handleTestGeminiKey = async () => {
+    const key = geminiKeyInput.trim();
+    if (!key) {
+      setKeyTestStatus({ ok: false, msg: "Please enter an API key first." });
+      return;
+    }
+    setIsTestingKey(true);
+    setKeyTestStatus(null);
+    try {
+      const res = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          task: "ask@v1",
+          input: "What is PM2.5?",
+          apiKey: key,
+        }),
+      });
+      const data = await res.json();
+      if (data.status === "ok") {
+        setKeyTestStatus({
+          ok: true,
+          msg: `Success! Connected to Gemini (${data.meta?.model ?? "model"}).`,
+        });
+      } else if (data.status === "fallback") {
+        setKeyTestStatus({
+          ok: false,
+          msg: "API key was rejected or timed out. Falling back to local evidence engine.",
+        });
+      } else {
+        setKeyTestStatus({
+          ok: false,
+          msg: data.error ?? "Failed to connect with provided key.",
+        });
+      }
+    } catch {
+      setKeyTestStatus({
+        ok: false,
+        msg: "Network error testing key. Verify your internet connection.",
+      });
+    } finally {
+      setIsTestingKey(false);
+    }
+  };
 
   const handleExport = () => {
     try {
@@ -91,15 +163,20 @@ export default function SettingsPage() {
     e.target.value = "";
   };
 
-  const handleDeleteAll = () => {
-    if (window.confirm("Are you sure you want to delete all data on this device? This will remove all household details and reset preferences. This cannot be undone.")) {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(STORAGE_KEY + ".backup");
-        window.location.reload();
-      } catch {
-        setMessage({ text: "Failed to clear localStorage.", type: "error" });
-      }
+  const handleDeleteAllClick = () => {
+    setShowDeleteModal(true);
+  };
+
+  const handleConfirmDeleteAll = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY + ".backup");
+      localStorage.removeItem("smogguard.gemini_key");
+      setShowDeleteModal(false);
+      window.location.reload();
+    } catch {
+      setShowDeleteModal(false);
+      setMessage({ text: "Failed to clear storage from this device.", type: "error" });
     }
   };
 
@@ -146,14 +223,14 @@ export default function SettingsPage() {
         </div>
       )}
 
-      {/* AI Toggle */}
-      <GlassCard className="space-y-2">
+      {/* AI Assistance & API Key */}
+      <GlassCard className="space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold text-[var(--ink)]">Allow AI help</h2>
             <p className="text-xs text-[var(--muted)]">
-              When on, a city name, age groups, your question and computed facts
-              are sent to our server and a model provider. Never your medical conditions or identity.
+              When enabled, non-sensitive context (city name, age groups, computed facts) can query Google Gemini.
+              Never your medical conditions or identity.
             </p>
           </div>
           <button
@@ -172,6 +249,59 @@ export default function SettingsPage() {
               }`}
             />
           </button>
+        </div>
+
+        {/* Gemini API Key Configuration */}
+        <div className="pt-3 border-t border-[var(--glass-border)] space-y-2">
+          <div className="flex items-center justify-between flex-wrap gap-1">
+            <label htmlFor="gemini-key-input" className="text-xs font-semibold text-[var(--ink)]">
+              Google AI Studio (Gemini) API Key (Optional)
+            </label>
+            <span className="text-[11px] text-[var(--brand-strong)] font-medium">
+              Deterministic Evidence Fallback always active
+            </span>
+          </div>
+          <p className="text-xs text-[var(--muted)]">
+            To use live Gemini 2.5 Flash for natural conversation, provide your personal API key.
+            If omitted or rate-limited, SmogGuard operates seamlessly in verified offline scientific evidence mode.
+          </p>
+          <div className="flex gap-2 items-center">
+            <input
+              id="gemini-key-input"
+              type="password"
+              placeholder="AIzaSy..."
+              value={geminiKeyInput}
+              onChange={(e) => {
+                setGeminiKeyInput(e.target.value);
+                setKeyTestStatus(null);
+              }}
+              className="flex-1 px-3 py-1.5 rounded-full text-xs border border-[var(--glass-border)] bg-[var(--page)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
+            />
+            <button
+              onClick={handleSaveGeminiKey}
+              className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--brand)] text-[var(--on-brand)] hover:opacity-90 transition-opacity min-h-[32px] cursor-pointer"
+            >
+              Save
+            </button>
+            <button
+              onClick={handleTestGeminiKey}
+              disabled={isTestingKey || !geminiKeyInput.trim()}
+              className="px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--glass-border)] text-[var(--ink)] hover:bg-[var(--glass-2)] transition-colors min-h-[32px] disabled:opacity-50 cursor-pointer"
+            >
+              {isTestingKey ? "Testing..." : "Test"}
+            </button>
+          </div>
+          {keyTestStatus && (
+            <div
+              className={`text-xs p-2 rounded-lg font-medium ${
+                keyTestStatus.ok
+                  ? "bg-[var(--success-bg)] text-[var(--success-text)]"
+                  : "bg-[var(--danger-bg)] text-[var(--danger-text)]"
+              }`}
+            >
+              {keyTestStatus.msg}
+            </div>
+          )}
         </div>
       </GlassCard>
 
@@ -370,8 +500,8 @@ export default function SettingsPage() {
 
         <StrongGlass className="space-y-2 mt-4 border border-[var(--danger-text)]/20">
           <button
-            onClick={handleDeleteAll}
-            className="px-4 py-2 rounded-[var(--r-control)] text-sm font-medium min-h-[36px] text-white transition-opacity hover:opacity-90"
+            onClick={handleDeleteAllClick}
+            className="px-4 py-2 rounded-[var(--r-control)] text-sm font-medium min-h-[36px] text-white transition-opacity hover:opacity-90 cursor-pointer"
             style={{ backgroundColor: "var(--danger-text)" }}
           >
             Delete everything on this device
@@ -381,6 +511,54 @@ export default function SettingsPage() {
           </p>
         </StrongGlass>
       </GlassCard>
+
+      {/* In-Page Confirmation Modal (No browser alert/confirm popup!) */}
+      {showDeleteModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in"
+        >
+          <div className="glass-strong max-w-md w-full p-6 rounded-2xl border border-[var(--danger-text)]/30 space-y-4 shadow-2xl">
+            <div className="flex items-start gap-3">
+              <div
+                className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                style={{ backgroundColor: "var(--danger-bg)", color: "var(--danger-text)" }}
+              >
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <div>
+                <h3 id="delete-modal-title" className="text-base font-bold text-[var(--ink)]">
+                  Delete all data on this device?
+                </h3>
+                <p className="text-xs text-[var(--muted)] mt-1 leading-relaxed">
+                  This will permanently clear your household members, room tightness, purifier calculations, weekly impact ledger, and personal settings from this browser. This action cannot be reversed.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--glass-border)]">
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                className="px-4 py-2 rounded-full text-xs font-semibold text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--glass-border)] hover:bg-[var(--glass-2)] transition-colors min-h-[36px] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteAll}
+                className="px-4 py-2 rounded-full text-xs font-bold text-white bg-[var(--danger-text)] hover:opacity-90 transition-opacity min-h-[36px] shadow-sm cursor-pointer"
+              >
+                Yes, delete everything
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

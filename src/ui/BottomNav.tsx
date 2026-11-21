@@ -79,14 +79,17 @@ export function BottomNav() {
               href={tab.href}
               role="tab"
               aria-selected={isActive}
-              className={`flex flex-col items-center justify-center gap-0.5 py-2 px-3 min-w-[64px] min-h-[48px] transition-colors duration-160 ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-3 min-w-[64px] min-h-[48px] transition-all duration-200 ${
                 isActive
-                  ? "text-[var(--brand)] font-semibold"
+                  ? "text-[var(--brand)] font-bold scale-105"
                   : "text-[var(--muted)] hover:text-[var(--ink)]"
               }`}
             >
               {tab.icon}
               <span className="text-[11px] leading-tight">{tab.label}</span>
+              {isActive && (
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand)] mt-0.5" />
+              )}
             </Link>
           );
         })}

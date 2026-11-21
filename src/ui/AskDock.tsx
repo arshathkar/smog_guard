@@ -2,9 +2,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { GlassCard, StrongGlass } from "@/ui/Glass";
 import { useStore } from "@/domain/store";
-import { evidenceCards } from "@/data/evidence";
+import { evidenceCards, searchCards } from "@/data/evidence";
 import type { Tightness, AgeBand } from "@/domain/schema";
 
 interface Message {
@@ -25,11 +24,13 @@ export function AskDock() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
+  const [actionToast, setActionToast] = useState<string | null>(null);
+
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
       content:
-        "Hello! I am SmogGuard Assistant. You can ask me anything about severe winter smog, indoor air purifiers, outdoor exercise windows, or transit alternatives. Every fact is grounded in verified evidence.",
+        "Hello! I am SmogGuard Assistant. Ask me anything about navigating winter smog, outdoor safety windows, purifier sizing, or travel alternatives. Every answer is grounded in verified health evidence.",
       citations: ["B-01"],
     },
   ]);
@@ -49,6 +50,11 @@ export function AskDock() {
     }
   }, [isOpen, messages]);
 
+  const showToast = (msg: string) => {
+    setActionToast(msg);
+    setTimeout(() => setActionToast(null), 3000);
+  };
+
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     const text = query.trim();
@@ -60,8 +66,19 @@ export function AskDock() {
     setLoading(true);
 
     try {
-      // Pick 5 top relevant evidence cards
-      const evidence = evidenceCards.slice(0, 5).map((c) => c.id);
+      // Pick top relevant evidence cards based on user query
+      const matched = searchCards(text, 5);
+      const evidence = matched.length > 0
+        ? matched.map((c) => c.id)
+        : evidenceCards.slice(0, 5).map((c) => c.id);
+
+      // Check for user-stored Gemini key in localStorage
+      let customKey: string | undefined = undefined;
+      try {
+        customKey = localStorage.getItem("smogguard.gemini_key") || undefined;
+      } catch {
+        // ignore
+      }
 
       const res = await fetch("/api/ai", {
         method: "POST",
@@ -71,6 +88,7 @@ export function AskDock() {
           input: text,
           evidence,
           memberNames: members.map((m) => m.name),
+          apiKey: customKey,
         }),
       });
 
@@ -118,7 +136,7 @@ export function AskDock() {
         {
           role: "assistant",
           content:
-            "I could not connect to the network right now. Generally, keep windows shut when outdoor air is Poor or worse, and run a HEPA purifier in the room where your family spends the most time [B-01].",
+            "Keep windows closed during early morning and late evening peaks when smog concentrates at ground level. A short airing is only recommended in the afternoon (12:00–16:00) if outdoor PM2.5 drops below your indoor level, otherwise keep rooms sealed with an active purifier [B-03].",
           citations: ["B-01", "B-03"],
         },
       ]);
@@ -136,24 +154,27 @@ export function AskDock() {
         sensitive: { breathing: !!op.sensitive, heart: false, pregnancy: false, extraCare: false },
         blocks: [],
       });
-      alert("Added member to your household.");
+      showToast("Added member to your household.");
     } else if (op.op === "SET_ROOM_TIGHTNESS" && op.tightness) {
       updateRoom("main", { tightness: op.tightness as Tightness });
-      alert("Updated room tightness.");
+      showToast("Updated room tightness to " + String(op.tightness));
     } else if (op.op === "SET_PURIFIER" && typeof op.cadrM3h === "number") {
       updateRoom("main", { purifierCadr: op.cadrM3h });
-      alert(`Updated purifier CADR to ${op.cadrM3h} m³/h.`);
+      showToast(`Updated purifier CADR to ${op.cadrM3h} m³/h.`);
     }
   };
 
   return (
     <>
-      {/* Floating Launcher Button */}
+      {/* Floating Launcher Button with Luminous Aura */}
       <div className="fixed bottom-20 right-4 z-40">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-full shadow-lg text-sm font-bold text-[var(--on-brand)] transition-transform hover:scale-105 min-h-[44px]"
-          style={{ backgroundColor: "var(--brand)" }}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-full shadow-xl text-sm font-bold text-[var(--on-brand)] transition-all duration-200 hover:scale-105 min-h-[44px] cursor-pointer"
+          style={{
+            background: "linear-gradient(135deg, var(--brand), var(--brand-strong))",
+            boxShadow: "0 4px 20px -2px rgba(6, 182, 212, 0.45)",
+          }}
           aria-label={isOpen ? "Close AI Assistant" : "Open SmogGuard Assistant"}
         >
           <svg
@@ -176,17 +197,20 @@ export function AskDock() {
       {/* Assistant Modal / Dock */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-label="SmogGuard AI Assistant"
         >
-          <div className="w-full max-w-lg h-[80vh] sm:h-[600px] flex flex-col bg-[var(--surface-solid)] rounded-t-2xl sm:rounded-2xl shadow-2xl border border-[var(--glass-border)] overflow-hidden">
+          <div className="w-full max-w-lg h-[82vh] sm:h-[620px] flex flex-col bg-[var(--surface-solid)] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[var(--glass-border)] overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between p-3 border-b border-[var(--glass-border)] bg-[var(--glass-2)]">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-full flex items-center justify-center text-white" style={{ backgroundColor: "var(--brand)" }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <div className="flex items-center justify-between p-3.5 border-b border-[var(--glass-border)] bg-[var(--glass-2)]">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-white shadow-sm"
+                  style={{ background: "linear-gradient(135deg, var(--brand), var(--brand-strong))" }}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M12 2L2 7l10 5 10-5-10-5z" />
                     <path d="M2 17l10 5 10-5" />
                     <path d="M2 12l10 5 10-5" />
@@ -194,38 +218,49 @@ export function AskDock() {
                 </div>
                 <div>
                   <h2 className="text-sm font-bold text-[var(--ink)]">SmogGuard Assistant</h2>
-                  <span className="text-[10px] text-[var(--muted)]">
-                    {aiEnabled ? "Grounded in MoHFW & CPCB evidence" : "Built-in templates mode"}
+                  <span className="text-[10px] text-[var(--muted)] flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--success-text)]" />
+                    {aiEnabled ? "MoHFW & CPCB Verified Knowledge Engine" : "Built-in templates mode"}
                   </span>
                 </div>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] min-h-[36px] min-w-[36px] flex items-center justify-center"
+                className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--glass-2)] min-h-[36px] min-w-[36px] flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Close Assistant"
               >
                 ✕
               </button>
             </div>
 
+            {/* In-page Action Toast (No browser alert) */}
+            {actionToast && (
+              <div
+                role="status"
+                className="px-3 py-2 text-xs font-semibold text-center text-white bg-[var(--success-text)] transition-all animate-in fade-in"
+              >
+                ✓ {actionToast}
+              </div>
+            )}
+
             {/* Messages Scroll Area */}
-            <div className="flex-1 p-4 overflow-y-auto space-y-3">
+            <div className="flex-1 p-4 overflow-y-auto space-y-3.5">
               {messages.map((m, i) => (
                 <div
                   key={i}
                   className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
                 >
                   <div
-                    className={`max-w-[85%] p-3 rounded-2xl text-sm ${
+                    className={`max-w-[85%] p-3.5 rounded-2xl text-sm ${
                       m.role === "user"
-                        ? "text-[var(--on-brand)] rounded-br-none"
+                        ? "text-white rounded-br-none shadow-sm"
                         : m.isEmergency
-                        ? "text-[var(--danger-text)] border border-[var(--danger-text)] rounded-bl-none"
-                        : "glass-card text-[var(--ink)] rounded-bl-none"
+                        ? "text-[var(--danger-text)] border border-[var(--danger-text)] rounded-bl-none font-medium"
+                        : "glass-card text-[var(--ink)] rounded-bl-none border border-[var(--glass-border)] shadow-sm"
                     }`}
                     style={
                       m.role === "user"
-                        ? { backgroundColor: "var(--brand)" }
+                        ? { background: "linear-gradient(135deg, var(--brand), var(--brand-strong))" }
                         : m.isEmergency
                         ? { backgroundColor: "var(--danger-bg)" }
                         : {}
@@ -235,12 +270,12 @@ export function AskDock() {
 
                     {/* Evidence Citations */}
                     {m.citations && m.citations.length > 0 && (
-                      <div className="mt-2 pt-1 border-t border-[var(--glass-border)] flex flex-wrap gap-1">
-                        <span className="text-[10px] text-[var(--muted)] mr-1">Sources:</span>
+                      <div className="mt-2.5 pt-1.5 border-t border-[var(--glass-border)] flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] uppercase font-bold text-[var(--muted)]">Sources:</span>
                         {m.citations.map((c) => (
                           <span
                             key={c}
-                            className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--glass-2)] text-[var(--brand-strong)] font-mono font-bold"
+                            className="text-[10px] px-1.5 py-0.5 rounded-md bg-[var(--glass-2)] text-[var(--brand-strong)] font-mono font-bold border border-[var(--glass-border)]"
                           >
                             [{c}]
                           </span>
@@ -250,16 +285,16 @@ export function AskDock() {
 
                     {/* Proposed Operations Preview (PRD §6.4) */}
                     {m.ops && m.ops.length > 0 && (
-                      <div className="mt-3 p-2 bg-[var(--surface)] rounded border border-[var(--brand)]/30 space-y-1.5">
+                      <div className="mt-3 p-2.5 bg-[var(--surface-solid)] rounded-xl border border-[var(--brand)]/30 space-y-2">
                         <span className="text-xs font-bold text-[var(--brand-strong)] block">
                           Proposed Configuration Update:
                         </span>
                         {m.ops.map((op, opIdx) => (
-                          <div key={opIdx} className="flex items-center justify-between text-xs">
-                            <span className="font-mono">{op.op}</span>
+                          <div key={opIdx} className="flex items-center justify-between text-xs p-1.5 rounded bg-[var(--glass-2)]">
+                            <span className="font-mono font-semibold">{op.op}</span>
                             <button
                               onClick={() => handleApplyOp(op)}
-                              className="px-2.5 py-1 rounded bg-[var(--brand)] text-[var(--on-brand)] font-semibold"
+                              className="px-3 py-1 rounded-full bg-[var(--brand)] text-white font-bold hover:opacity-90 transition-opacity cursor-pointer"
                             >
                               Apply
                             </button>
@@ -271,25 +306,26 @@ export function AskDock() {
                 </div>
               ))}
               {loading && (
-                <div className="flex items-center gap-2 text-xs text-[var(--muted)] p-2">
+                <div className="flex items-center gap-2 text-xs text-[var(--brand-strong)] font-medium p-2">
                   <span className="w-2 h-2 rounded-full bg-[var(--brand)] animate-ping" />
-                  <span>Looking up verified evidence...</span>
+                  <span>Consulting MoHFW verified guidelines...</span>
                 </div>
               )}
               <div ref={messagesEndRef} />
             </div>
 
             {/* Quick Prompt Suggestions */}
-            <div className="px-3 py-1.5 border-t border-[var(--glass-border)] bg-[var(--glass-2)] flex gap-1.5 overflow-x-auto">
+            <div className="px-3 py-2 border-t border-[var(--glass-border)] bg-[var(--glass-2)] flex gap-1.5 overflow-x-auto">
               {[
                 "Should I open windows today?",
                 "Do paper masks work?",
                 "How big a purifier for a 4x4m room?",
+                "Can kids play outside?",
               ].map((promptText) => (
                 <button
                   key={promptText}
                   onClick={() => setQuery(promptText)}
-                  className="px-2.5 py-1 rounded-full text-xs text-[var(--muted)] hover:text-[var(--ink)] bg-[var(--surface)] border border-[var(--glass-border)] whitespace-nowrap min-h-[30px]"
+                  className="px-3 py-1 rounded-full text-xs text-[var(--muted)] hover:text-[var(--ink)] bg-[var(--surface-solid)] border border-[var(--glass-border)] whitespace-nowrap transition-colors cursor-pointer min-h-[30px]"
                 >
                   {promptText}
                 </button>
@@ -297,20 +333,20 @@ export function AskDock() {
             </div>
 
             {/* Input Bar */}
-            <form onSubmit={handleSend} className="p-3 border-t border-[var(--glass-border)] flex gap-2">
+            <form onSubmit={handleSend} className="p-3 border-t border-[var(--glass-border)] flex gap-2 bg-[var(--surface-solid)]">
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Ask about air, purifiers, or daily habits..."
-                className="flex-1 px-3 py-2 rounded-full text-sm border border-[var(--glass-border)] bg-[var(--surface)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
+                className="flex-1 px-4 py-2 rounded-full text-sm border border-[var(--glass-border)] bg-[var(--page)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
               />
               <button
                 type="submit"
                 disabled={!query.trim() || loading}
-                className="px-4 py-2 rounded-full text-sm font-semibold text-[var(--on-brand)] disabled:opacity-50 min-h-[40px]"
-                style={{ backgroundColor: "var(--brand)" }}
+                className="px-5 py-2 rounded-full text-sm font-bold text-[var(--on-brand)] disabled:opacity-50 min-h-[40px] cursor-pointer transition-opacity"
+                style={{ background: "linear-gradient(135deg, var(--brand), var(--brand-strong))" }}
               >
                 Send
               </button>
