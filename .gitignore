@@ -40,3 +40,21 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Additional build tools
+.turbo/
+.next/
+
+# Testing artifacts
+/playwright-report/
+/test-results/
+/.nyc_output/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# IDE settings
+.idea/
