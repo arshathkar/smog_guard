@@ -29,7 +29,7 @@ export default function CommunityPage() {
             role="tab"
             aria-selected={plan.communityType === key}
             onClick={() => plan.setCommunityType(key)}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold min-h-[36px] transition-colors ${
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold min-h-[36px] ${
               plan.communityType === key
                 ? "text-[var(--on-brand)] bg-[var(--brand)]"
                 : "text-[var(--muted)] border border-[var(--glass-border)] hover:text-[var(--ink)]"

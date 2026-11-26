@@ -30,12 +30,12 @@ function checkRateLimit(ip: string): boolean {
 }
 
 const RequestSchema = z.object({
-  task: z.string(),
+  task: z.string().min(1).max(64),
   input: z.string().max(1200).optional(),
   facts: z.record(z.string(), z.unknown()).optional(),
-  evidence: z.array(z.string()).optional(),
-  memberNames: z.array(z.string()).optional(),
-  apiKey: z.string().optional(),
+  evidence: z.array(z.string().max(64)).max(20).optional(),
+  memberNames: z.array(z.string().max(80)).max(20).optional(),
+  apiKey: z.string().max(256).optional(),
 });
 
 export type ParsedAiRequest = z.infer<typeof RequestSchema>;
@@ -185,10 +185,13 @@ export async function tryGeminiCall(params: {
   const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${geminiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": geminiKey,
+        },
         body: buildGeminiBody(task, redactedInput, facts, evidence),
         signal: AbortSignal.timeout(8000),
       },

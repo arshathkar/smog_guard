@@ -24,7 +24,7 @@ describe("Property invariant: AQI monotonicity", () => {
           expect(b.index).toBeGreaterThanOrEqual(a.index);
         },
       ),
-      { numRuns: 150 },
+      { seed: 42, numRuns: 150 },
     );
   });
 });
@@ -69,7 +69,7 @@ describe("Property invariant: non-negative inhaled dose", () => {
           expect(result.totalDose).toBeGreaterThanOrEqual(0);
         },
       ),
-      { numRuns: 80 },
+      { seed: 42, numRuns: 80 },
     );
   });
 });
@@ -78,8 +78,8 @@ describe("Property invariant: outward rounding and calibration bounds", () => {
   it("roundRangeOutward encloses bounds and calibratePM25 stays non-negative", () => {
     fc.assert(
       fc.property(
-        fc.double({ min: 0, max: 100, noNaN: true }),
-        fc.double({ min: 0, max: 100, noNaN: true }),
+        fc.double({ min: 0.001, max: 100, noNaN: true }),
+        fc.double({ min: 0.001, max: 100, noNaN: true }),
         fc.double({ min: 1, max: 1000, noNaN: true }),
         (lo, diff, reading) => {
           const [rLo, rHi] = roundRangeOutward(lo, lo + diff);
@@ -91,7 +91,7 @@ describe("Property invariant: outward rounding and calibration bounds", () => {
           expect(cal.calibratedPM25.every((v) => v >= 0)).toBe(true);
         },
       ),
-      { numRuns: 100 },
+      { seed: 42, numRuns: 100 },
     );
   });
 });

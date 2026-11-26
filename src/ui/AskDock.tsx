@@ -86,6 +86,8 @@ export function AskDock() {
           role="dialog"
           aria-modal="true"
           aria-label="SmogGuard AI Assistant"
+          onKeyDown={(e) => e.key === "Escape" && dock.setIsOpen(false)}
+          onClick={(e) => e.target === e.currentTarget && dock.setIsOpen(false)}
         >
           <div className="w-full max-w-lg h-[82vh] sm:h-[620px] flex flex-col bg-[var(--surface-solid)] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[var(--glass-border)] overflow-hidden">
             <AskModalHeader aiEnabled={dock.aiEnabled} onClose={() => dock.setIsOpen(false)} />

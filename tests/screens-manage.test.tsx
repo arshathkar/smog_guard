@@ -77,16 +77,27 @@ describe("Setup wizard and Settings configuration routes", () => {
     vi.unstubAllGlobals();
   });
 
-  it("walks through SetupPage steps 1 through 4", () => {
+  it("walks through SetupPage steps 1 through 4 and updates member, room, and lifestyle", () => {
     render(<SetupPage />);
     const tabs = screen.getAllByRole("tab");
     expect(tabs).toHaveLength(4);
+
     fireEvent.click(tabs[1]);
-    expect(screen.getByRole("button", { name: /\+/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /\+ Add/i }));
+    const nameInputs = screen.getAllByRole("textbox");
+    fireEvent.change(nameInputs[nameInputs.length - 1], { target: { value: "Nani" } });
+    expect(nameInputs[nameInputs.length - 1]).toHaveValue("Nani");
+
     fireEvent.click(tabs[2]);
-    expect(screen.getByText(/CADR/i)).toBeInTheDocument();
+    const cadrInput = screen.getByLabelText(/CADR/i);
+    fireEvent.change(cadrInput, { target: { value: "360" } });
+    expect(cadrInput).toHaveValue(360);
+
     fireEvent.click(tabs[3]);
-    expect(screen.getByRole("button", { name: /Save|Finish|See today/i })).toBeInTheDocument();
+    const kmInput = screen.getByLabelText(/Distance|km/i);
+    fireEvent.change(kmInput, { target: { value: "22" } });
+    expect(kmInput).toHaveValue(22);
+    fireEvent.click(screen.getByRole("button", { name: /Save|Finish|See today/i }));
   });
 
   it("renders SettingsPage controls, saves API key in-page, and opens/cancels reset modal", () => {

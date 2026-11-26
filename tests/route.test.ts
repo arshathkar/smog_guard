@@ -89,29 +89,27 @@ describe("/api/ai POST upstream Gemini handling", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("returns guarded Gemini output on success and falls back when upstream model fails", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          candidates: [
-            {
-              content: {
-                parts: [
-                  {
-                    text: JSON.stringify({
-                      answer: "Run HEPA [B-01].",
-                      citations: ["B-01"],
-                      ops: [],
-                    }),
-                  },
-                ],
-              },
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    answer: "Run HEPA [B-01].",
+                    citations: ["B-01"],
+                    ops: [],
+                  }),
+                },
+              ],
             },
-          ],
-        }),
+          },
+        ],
       }),
-    );
+    });
+    vi.stubGlobal("fetch", fetchMock);
     const okRes = await (
       await POST(
         makeReq(
@@ -121,6 +119,9 @@ describe("/api/ai POST upstream Gemini handling", () => {
     ).json();
     expect(okRes.status).toBe("ok");
     expect(okRes.output.answer).toBe("Run HEPA [B-01].");
+    const [fetchUrl, fetchInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(fetchUrl).not.toContain("key=");
+    expect((fetchInit.headers as Record<string, string>)["x-goog-api-key"]).toBe("k");
 
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("upstream failure")));
     const fbRes = await (

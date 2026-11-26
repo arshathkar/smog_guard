@@ -74,6 +74,25 @@ describe("Landing, Today, Home, Switch, and About screens", () => {
     fireEvent.submit(screen.getByLabelText(/Enter PM2\.5/i).closest("form") as HTMLFormElement);
     expect(screen.getByText("448")).toBeInTheDocument();
   });
+
+  it("applies accessibility preferences even when theme is system", () => {
+    useStore.setState({
+      preferences: {
+        ...DEFAULT_STATE.preferences,
+        theme: "system",
+        contrastHigh: true,
+        glassReduced: true,
+        motionReduced: true,
+        textSize: "large",
+      },
+    });
+    render(<PreferenceApplier />);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-contrast")).toBe("high");
+    expect(document.documentElement.getAttribute("data-glass")).toBe("reduced");
+    expect(document.documentElement.getAttribute("data-motion")).toBe("reduced");
+    expect(document.documentElement.getAttribute("data-text-size")).toBe("large");
+  });
 });
 
 describe("Setup extraction pure helpers", () => {

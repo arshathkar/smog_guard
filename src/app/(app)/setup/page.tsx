@@ -103,7 +103,7 @@ export default function SetupPage() {
             role="tab"
             aria-selected={form.step === s.num}
             onClick={() => form.setStep(s.num)}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors min-h-[36px] ${
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap min-h-[36px] ${
               form.step === s.num
                 ? "text-[var(--on-brand)] bg-[var(--brand)]"
                 : "text-[var(--muted)] hover:text-[var(--ink)]"
