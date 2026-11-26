@@ -3,17 +3,18 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { GlassCard, StrongGlass } from "@/ui/Glass";
-import { useStore } from "@/domain/store";
+import { GlassCard } from "@/ui/Glass";
+import { useStore, createId } from "@/domain/store";
 import { searchPlaces } from "@/air/client";
 import {
   AGE_BANDS,
+  AgeBandSchema,
   TIGHTNESS_VALUES,
+  TightnessSchema,
   COOKING_FUELS,
   HEATING_TYPES,
   TRANSPORT_MODES,
   type AgeBand,
-  type Tightness,
   type Member,
   type Room,
   type Place,
@@ -42,7 +43,10 @@ export default function SetupPage() {
   const storeLifestyle = useStore((s) => s.lifestyle);
 
   const setPlace = useStore((s) => s.setPlace);
+  const setMembersInStore = useStore((s) => s.setMembers);
+  const setRoomsInStore = useStore((s) => s.setRooms);
   const setLifestyle = useStore((s) => s.setLifestyle);
+  const setSampleMode = useStore((s) => s.setSampleMode);
   const setSetupComplete = useStore((s) => s.setSetupComplete);
 
   // Wizard step
@@ -128,7 +132,7 @@ export default function SetupPage() {
   // Add Member
   const addMember = () => {
     if (members.length >= 8) return;
-    const newId = `m-${Date.now()}`;
+    const newId = createId("m");
     setMembers([
       ...members,
       {
@@ -148,6 +152,10 @@ export default function SetupPage() {
 
   const updateMember = (id: string, updates: Partial<Member>) => {
     setMembers(members.map((m) => (m.id === id ? { ...m, ...updates } : m)));
+  };
+
+  const updateLocalRoom = (id: string, updates: Partial<Room>) => {
+    setRooms((prev) => prev.map((r) => (r.id === id ? { ...r, ...updates } : r)));
   };
 
   // Personalisation meter
@@ -179,58 +187,85 @@ export default function SetupPage() {
 
       if (res.ok) {
         const json = await res.json();
-        if (json.output?.ops && Array.isArray(json.output.ops)) {
-          // Apply extracted ops
-          const ops = json.output.ops;
+        const ops = Array.isArray(json.output?.ops) ? json.output.ops : [];
+        if (ops.length > 0 || json.output?.place_query) {
           let addedMembers = 0;
           for (const op of ops) {
-            if (op.op === "ADD_MEMBER" && op.ageBand) {
-              setMembers((prev) => [
-                ...prev,
-                {
-                  id: `m-ai-${Date.now()}-${Math.random()}`,
-                  name: `Member (${op.ageBand})`,
-                  ageBand: op.ageBand as AgeBand,
-                  sensitive: {
-                    breathing: !!op.sensitive,
-                    heart: false,
-                    pregnancy: false,
-                    extraCare: false,
-                  },
-                  blocks: [],
-                },
-              ]);
-              addedMembers++;
+            if (op.op === "ADD_MEMBER") {
+              const parsedBand = AgeBandSchema.safeParse(op.ageBand);
+              if (parsedBand.success) {
+                setMembers((prev) =>
+                  prev.length >= 8
+                    ? prev
+                    : [
+                        ...prev,
+                        {
+                          id: createId("m-ai"),
+                          name: `Member (${parsedBand.data})`,
+                          ageBand: parsedBand.data,
+                          sensitive: {
+                            breathing: !!op.sensitive,
+                            heart: false,
+                            pregnancy: false,
+                            extraCare: false,
+                          },
+                          blocks: [],
+                        },
+                      ]
+                );
+                addedMembers++;
+              }
             }
-            if (op.op === "SET_ROOM_TIGHTNESS" && op.tightness) {
+            if (op.op === "SET_ROOM_TIGHTNESS") {
+              const parsedTight = TightnessSchema.safeParse(op.tightness);
+              if (parsedTight.success) {
+                setRooms((prev) =>
+                  prev.map((r, i) => (i === 0 ? { ...r, tightness: parsedTight.data } : r))
+                );
+              }
+            }
+            if (op.op === "SET_PURIFIER" && typeof op.cadrM3h === "number") {
+              const cadr = Math.max(0, Math.min(2000, op.cadrM3h));
               setRooms((prev) =>
-                prev.map((r, i) => (i === 0 ? { ...r, tightness: op.tightness as Tightness } : r))
+                prev.map((r, i) => (i === 0 ? { ...r, purifierCadr: cadr } : r))
               );
             }
           }
-          if (json.output.place_query) {
+          if (json.output?.place_query) {
             handlePlaceSearch(json.output.place_query);
           }
-          setAiFeedback(`Applied ${ops.length} setup suggestions from your sentence.`);
+          const memberNote = addedMembers > 0 ? ` (${addedMembers} member(s) added)` : "";
+          setAiFeedback(`Applied ${ops.length} setup suggestions${memberNote}.`);
         } else {
-          setAiFeedback("Could not extract parameters. You can fill the details manually below.");
-        }
-      } else {
-        // Fallback local heuristic
-        const lower = aiSentence.toLowerCase();
-        if (lower.includes("noida")) {
-          setCurrentPlace({ name: "Noida, Uttar Pradesh", lat: 28.57, lon: 77.33, timezone: "Asia/Kolkata" });
-        } else if (lower.includes("lucknow")) {
-          setCurrentPlace({ name: "Lucknow, Uttar Pradesh", lat: 26.85, lon: 80.95, timezone: "Asia/Kolkata" });
-        }
-        if (lower.includes("asthma") || lower.includes("breathing")) {
-          setMembers((prev) =>
-            prev.map((m, i) =>
-              i === 0 ? { ...m, sensitive: { ...m.sensitive, breathing: true } } : m
-            )
+          // Local heuristic extraction when AI fallback returns empty ops
+          const lower = aiSentence.toLowerCase();
+          let localHits = 0;
+          if (lower.includes("noida")) {
+            setCurrentPlace({ name: "Noida, Uttar Pradesh", lat: 28.57, lon: 77.33, timezone: "Asia/Kolkata" });
+            localHits++;
+          } else if (lower.includes("lucknow")) {
+            setCurrentPlace({ name: "Lucknow, Uttar Pradesh", lat: 26.85, lon: 80.95, timezone: "Asia/Kolkata" });
+            localHits++;
+          } else if (lower.includes("delhi")) {
+            setCurrentPlace({ name: "Delhi, National Capital Territory of Delhi", lat: 28.61, lon: 77.23, timezone: "Asia/Kolkata" });
+            localHits++;
+          }
+          if (lower.includes("asthma") || lower.includes("breathing")) {
+            setMembers((prev) =>
+              prev.map((m, i) =>
+                i === 0 ? { ...m, sensitive: { ...m.sensitive, breathing: true } } : m
+              )
+            );
+            localHits++;
+          }
+          setAiFeedback(
+            localHits > 0
+              ? `Extracted ${localHits} initial setting(s). Review and adjust below.`
+              : "Could not extract specific parameters. Fill the details manually below."
           );
         }
-        setAiFeedback("Extracted initial settings. Review and adjust below.");
+      } else {
+        setAiFeedback("Could not reach AI extractor. Please enter details using the form below.");
       }
     } catch {
       setAiFeedback("AI assistant unavailable. Please enter details using the form below.");
@@ -243,15 +278,10 @@ export default function SetupPage() {
     if (currentPlace) {
       setPlace(currentPlace);
     }
-
-    // Save members into store
-    useStore.setState({
-      members,
-      rooms,
-      lifestyle,
-      setupComplete: true,
-      sampleMode: false,
-    });
+    setMembersInStore(members);
+    setRoomsInStore(rooms);
+    setLifestyle(lifestyle);
+    setSampleMode(false);
     setSetupComplete(true);
 
     router.push("/today");
@@ -421,7 +451,7 @@ export default function SetupPage() {
           </div>
 
           <div className="space-y-3">
-            {members.map((m, idx) => (
+            {members.map((m) => (
               <div key={m.id} className="p-3 rounded-[var(--r-control)] bg-[var(--glass-2)] space-y-2 border border-[var(--glass-border)]">
                 <div className="flex items-center justify-between gap-2">
                   <input
@@ -530,9 +560,7 @@ export default function SetupPage() {
                     min="1"
                     value={r.length}
                     onChange={(e) =>
-                      setRooms([
-                        { ...r, length: Math.max(1, parseFloat(e.target.value) || 4) },
-                      ])
+                      updateLocalRoom(r.id, { length: Math.max(1, parseFloat(e.target.value) || 4) })
                     }
                     className="w-full px-2 py-1 rounded border border-[var(--glass-border)] bg-[var(--surface)] text-[var(--ink)]"
                   />
@@ -545,9 +573,7 @@ export default function SetupPage() {
                     min="1"
                     value={r.width}
                     onChange={(e) =>
-                      setRooms([
-                        { ...r, width: Math.max(1, parseFloat(e.target.value) || 4) },
-                      ])
+                      updateLocalRoom(r.id, { width: Math.max(1, parseFloat(e.target.value) || 4) })
                     }
                     className="w-full px-2 py-1 rounded border border-[var(--glass-border)] bg-[var(--surface)] text-[var(--ink)]"
                   />
@@ -560,9 +586,7 @@ export default function SetupPage() {
                     min="2"
                     value={r.height}
                     onChange={(e) =>
-                      setRooms([
-                        { ...r, height: Math.max(2, parseFloat(e.target.value) || 3) },
-                      ])
+                      updateLocalRoom(r.id, { height: Math.max(2, parseFloat(e.target.value) || 3) })
                     }
                     className="w-full px-2 py-1 rounded border border-[var(--glass-border)] bg-[var(--surface)] text-[var(--ink)]"
                   />
@@ -578,9 +602,7 @@ export default function SetupPage() {
                     max="2000"
                     value={r.purifierCadr ?? 0}
                     onChange={(e) =>
-                      setRooms([
-                        { ...r, purifierCadr: Math.max(0, parseInt(e.target.value, 10) || 0) },
-                      ])
+                      updateLocalRoom(r.id, { purifierCadr: Math.max(0, parseInt(e.target.value, 10) || 0) })
                     }
                     placeholder="0 if none"
                     className="w-full px-2 py-1.5 rounded border border-[var(--glass-border)] bg-[var(--surface)] text-[var(--ink)] font-semibold"
@@ -591,11 +613,10 @@ export default function SetupPage() {
                   <label className="text-[var(--muted)] block mb-1">Room Tightness</label>
                   <select
                     value={r.tightness}
-                    onChange={(e) =>
-                      setRooms([
-                        { ...r, tightness: e.target.value as Tightness },
-                      ])
-                    }
+                    onChange={(e) => {
+                      const parsed = TightnessSchema.safeParse(e.target.value);
+                      if (parsed.success) updateLocalRoom(r.id, { tightness: parsed.data });
+                    }}
                     className="w-full px-2 py-1.5 rounded border border-[var(--glass-border)] bg-[var(--surface)] text-[var(--ink)] capitalize"
                   >
                     {TIGHTNESS_VALUES.map((t) => (

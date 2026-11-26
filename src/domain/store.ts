@@ -20,13 +20,19 @@ import {
 /*  Store interface                                                    */
 /* ------------------------------------------------------------------ */
 
+export function createId(prefix: string): string {
+  return `${prefix}-${crypto.randomUUID()}`;
+}
+
 interface SmogGuardStore extends AppState {
-  addMember: (member: Member) => void;
+  addMember: (member: Omit<Member, "id">) => void;
   removeMember: (id: string) => void;
   updateMember: (id: string, updates: Partial<Member>) => void;
+  setMembers: (members: Member[]) => void;
   addRoom: (room: Room) => void;
   updateRoom: (id: string, updates: Partial<Room>) => void;
   removeRoom: (id: string) => void;
+  setRooms: (rooms: Room[]) => void;
   setLifestyle: (updates: Partial<Lifestyle>) => void;
   setPlace: (place: Place | null) => void;
   setAir: (air: AirSeries | null) => void;
@@ -140,9 +146,11 @@ const ACTION_KEYS: ReadonlySet<string> = new Set<string>([
   "addMember",
   "removeMember",
   "updateMember",
+  "setMembers",
   "addRoom",
   "updateRoom",
   "removeRoom",
+  "setRooms",
   "setLifestyle",
   "setPlace",
   "setAir",
@@ -191,9 +199,10 @@ export const useStore = create<SmogGuardStore>()(
 
       /* ---- actions ---- */
 
-      addMember: (member: Member) => {
+      addMember: (member: Omit<Member, "id">) => {
         get()._pushUndo();
-        set((s) => ({ members: [...s.members, member] }));
+        const withId: Member = { ...member, id: createId("m") };
+        set((s) => ({ members: [...s.members, withId] }));
       },
 
       removeMember: (id: string) => {
@@ -208,6 +217,11 @@ export const useStore = create<SmogGuardStore>()(
             m.id === id ? { ...m, ...updates } : m,
           ),
         }));
+      },
+
+      setMembers: (members: Member[]) => {
+        get()._pushUndo();
+        set({ members });
       },
 
       addRoom: (room: Room) => {
@@ -227,6 +241,11 @@ export const useStore = create<SmogGuardStore>()(
       removeRoom: (id: string) => {
         get()._pushUndo();
         set((s) => ({ rooms: s.rooms.filter((r) => r.id !== id) }));
+      },
+
+      setRooms: (rooms: Room[]) => {
+        get()._pushUndo();
+        set({ rooms });
       },
 
       setLifestyle: (updates: Partial<Lifestyle>) => {

@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { GlassCard } from "@/ui/Glass";
 import { ConfidenceChip } from "@/ui/Chip";
 import { SAMPLE_PM25 } from "@/data/sample-day";
-import { SAMPLE_ROOM, SAMPLE_ROOM_VOLUME } from "@/data/sample-household";
+import { SAMPLE_ROOM } from "@/data/sample-household";
 import { purifierSizing } from "@/engines/purifier";
 import { simulateIndoor, type IndoorConfig } from "@/engines/indoor";
 import { ventilationAdvisor } from "@/engines/windows";

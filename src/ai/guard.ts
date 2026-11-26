@@ -131,14 +131,15 @@ const ABSOLUTE_CLAIMS = [
 
 // ─── Allow-listed digits in text (CG-6) ──────────────────────────────
 const ALLOWED_DIGIT_PHRASES = [
-  /24-hour/gi,
-  /5-day/gi,
-  /N95/gi,
-  /PM2\.5/gi,
-  /PM10/gi,
-  /CO2e/gi,
-  /WHO 2021/gi,
-  /WHO/gi,
+  /\b24-hour\b/gi,
+  /\b5-day\b/gi,
+  /\bN95\b/gi,
+  /\bPM2\.5\b/gi,
+  /\bPM10\b/gi,
+  /\bCO2e\b/gi,
+  /\bCO₂e\b/gi,
+  /\bWHO 2021\b/gi,
+  /\bWHO\b/gi,
 ];
 
 export interface GuardCheckResult {
@@ -222,6 +223,29 @@ export function checkModelOutput(
     }
   }
 
+  // CG-6: Check unsupported numbers & apply substitutedFacts
+  let digitScan = cleaned.replace(/\[B-\d{2}\]/g, " ");
+  for (const phrase of ALLOWED_DIGIT_PHRASES) {
+    digitScan = digitScan.replace(phrase, " ");
+  }
+  if (substitutedFacts) {
+    for (const key of Object.keys(substitutedFacts)) {
+      digitScan = digitScan.replaceAll(`{{${key}}}`, " ");
+    }
+  }
+  if (/\d/.test(digitScan)) {
+    return { passed: false, code: "CG-6" };
+  }
+
+  if (substitutedFacts) {
+    for (const [key, val] of Object.entries(substitutedFacts)) {
+      cleaned = cleaned.replaceAll(`{{${key}}}`, () => val);
+    }
+    if (/\{\{[^}]+\}\}/.test(cleaned)) {
+      return { passed: false, code: "CG-6" };
+    }
+  }
+
   // CG-7: Check citation integrity
   if (allowedCitations) {
     const citationMatches = cleaned.match(/\[B-\d{2}\]/g);
@@ -244,4 +268,76 @@ export function checkModelOutput(
   }
 
   return { passed: true, cleanedText: cleaned };
+}
+
+/** Validate a structured JSON model response field-by-field through Claims Guard. */
+export function checkStructuredModelOutput(
+  rawJson: string,
+  allowedCitations?: string[],
+  substitutedFacts?: Record<string, string>,
+): { passed: boolean; code?: GuardCheckResult["code"]; reply?: string; parsed?: Record<string, unknown> } {
+  let parsedUnknown: unknown;
+  try {
+    parsedUnknown = JSON.parse(rawJson);
+  } catch {
+    return { passed: false };
+  }
+
+  if (!parsedUnknown || typeof parsedUnknown !== "object" || Array.isArray(parsedUnknown)) {
+    return { passed: false };
+  }
+
+  const parsed = { ...(parsedUnknown as Record<string, unknown>) };
+
+  if ("citations" in parsed && Array.isArray(parsed.citations)) {
+    for (const cit of parsed.citations) {
+      if (typeof cit !== "string" || (allowedCitations && !allowedCitations.includes(cit))) {
+        return { passed: false, code: "CG-7" };
+      }
+    }
+  }
+
+  for (const key of Object.keys(parsed)) {
+    const val = parsed[key];
+    if (key === "citations" || key === "ops") continue;
+
+    if (typeof val === "string") {
+      const check = checkModelOutput(val, allowedCitations, substitutedFacts);
+      if (!check.passed) return check;
+      parsed[key] = check.cleanedText ?? val;
+    } else if (Array.isArray(val)) {
+      const cleanedArr: unknown[] = [];
+      for (const item of val) {
+        if (typeof item === "string") {
+          const check = checkModelOutput(item, allowedCitations, substitutedFacts);
+          if (!check.passed) return check;
+          cleanedArr.push(check.cleanedText ?? item);
+        } else {
+          cleanedArr.push(item);
+        }
+      }
+      parsed[key] = cleanedArr;
+    }
+  }
+
+  if ("ops" in parsed && Array.isArray(parsed.ops)) {
+    const serializedOps = JSON.stringify(parsed.ops);
+    for (const phrase of EMERGENCY_PHRASES) {
+      if (serializedOps.toLowerCase().includes(phrase)) {
+        return { passed: false, code: "CG-1", reply: EMERGENCY_REPLY };
+      }
+    }
+    for (const pattern of MEDICAL_PATTERNS) {
+      if (pattern.test(serializedOps)) {
+        return { passed: false, code: "CG-2", reply: MEDICAL_REPLY };
+      }
+    }
+    for (const brand of BLOCKED_BRANDS) {
+      if (brand.test(serializedOps)) {
+        return { passed: false, code: "CG-4" };
+      }
+    }
+  }
+
+  return { passed: true, parsed };
 }

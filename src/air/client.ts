@@ -216,13 +216,13 @@ export async function fetchAirData(
 /**
  * Search for places via Open-Meteo's geocoding API.
  */
-export async function searchPlaces(query: string): Promise<Place[]> {
+export async function searchPlaces(query: string, signal?: AbortSignal): Promise<Place[]> {
   try {
     const url =
       `https://geocoding-api.open-meteo.com/v1/search` +
       `?name=${encodeURIComponent(query)}&count=5&language=en&format=json`;
 
-    const res = await fetch(url);
+    const res = await fetch(url, { signal });
     if (!res.ok) {
       throw new Error(`Geocoding API responded with status ${res.status}`);
     }

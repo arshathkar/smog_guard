@@ -1,7 +1,7 @@
 // @req R-001, R-042, UT-FALLBACK, Appendix F.3
 // Deterministic fallback templates with rich scientific evidence grounding
 
-import { searchCards, findCard, evidenceCards } from "@/data/evidence";
+import { searchCards, findCard, evidenceCards, type EvidenceCard } from "@/data/evidence";
 
 export interface FallbackFacts {
   place?: string;
@@ -77,22 +77,53 @@ export function fallbackImpactExplain(
   };
 }
 
+/** Resolve citation IDs against verified evidence cards, falling back to valid IDs. */
+function resolveValidCitations(preferredIds: string[], fallbackPool: EvidenceCard[]): string[] {
+  const valid = preferredIds.filter((id) => findCard(id) !== undefined);
+  if (valid.length > 0) return valid;
+  return fallbackPool.slice(0, 3).map((c) => c.id);
+}
+
+/** Find best matching cards by token overlap across a pool when exact substring fails. */
+function matchCardsByTokens(query: string, pool: readonly EvidenceCard[], limit = 3): EvidenceCard[] {
+  const tokens = query
+    .toLowerCase()
+    .split(/[^a-z0-9.]+/)
+    .filter((t) => t.length >= 3);
+  if (tokens.length === 0) return [];
+
+  const scored = pool
+    .map((card) => {
+      const haystack = `${card.title} ${card.claim} ${card.tags.join(" ")}`.toLowerCase();
+      const score = tokens.reduce((acc, tok) => (haystack.includes(tok) ? acc + 1 : acc), 0);
+      return { card, score };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  return scored.slice(0, limit).map((item) => item.card);
+}
+
 /**
  * Intelligent Evidence-Grounded Knowledge Fallback
  * Directly answers the query using MoHFW/CPCB verified evidence cards
  */
 export function fallbackAsk(
   query: string,
-  availableCardIds?: string[]
+  availableCardIds?: string[],
 ): { answer: string; citations: string[]; ops: unknown[] } {
   const q = query.toLowerCase();
+  const retrievedCards: EvidenceCard[] = (availableCardIds ?? [])
+    .map((id) => findCard(id))
+    .filter((c): c is EvidenceCard => c !== undefined);
+  const fallbackPool = retrievedCards.length > 0 ? retrievedCards : [...evidenceCards];
 
   // Pattern 1: Windows & Airing
   if (q.includes("window") || q.includes("airing") || q.includes("open") || q.includes("fresh air")) {
     return {
       answer:
         "Keep windows closed during early morning and late evening peaks when smog concentrates at ground level. A short airing is only recommended in the afternoon (12:00–16:00) if outdoor air is cleaner than indoor air; otherwise, keep the room sealed with an active purifier [B-03].",
-      citations: ["B-03", "B-01"],
+      citations: resolveValidCitations(["B-03", "B-01"], fallbackPool),
       ops: [],
     };
   }
@@ -102,7 +133,7 @@ export function fallbackAsk(
     return {
       answer:
         "Paper masks, cloth masks, handkerchiefs, and scarves are not effective against fine PM2.5 particles [B-05]. Only certified N95, FFP2, or KF94 respirators fitted with an airtight facial seal filter out hazardous aerosols [B-05]. Masks are not recommended for infants or toddlers [B-02].",
-      citations: ["B-05", "B-02"],
+      citations: resolveValidCitations(["B-05", "B-02"], fallbackPool),
       ops: [],
     };
   }
@@ -112,7 +143,7 @@ export function fallbackAsk(
     return {
       answer:
         "Purifiers must deliver enough clean air (CADR) for your room volume to achieve at least 4.8 air changes per hour (eACH) [B-01]. For a standard 4×4 m room (48 m³), a purifier with 230–240 m³/h CADR is recommended [B-01]. Ensure the filter is genuine HEPA and keep it running in your main living or sleeping space.",
-      citations: ["B-01", "B-03"],
+      citations: resolveValidCitations(["B-01", "B-03"], fallbackPool),
       ops: [
         {
           op: "SET_PURIFIER",
@@ -128,7 +159,7 @@ export function fallbackAsk(
     return {
       answer:
         "Children breathe significantly more air per kilogram of body weight than adults during physical activity [B-02]. During Poor, Very Poor, and Severe smog conditions, shift all outdoor exercise, playtime, and school assemblies indoors to prevent acute exposure [B-01].",
-      citations: ["B-01", "B-02"],
+      citations: resolveValidCitations(["B-01", "B-02"], fallbackPool),
       ops: [],
     };
   }
@@ -138,28 +169,33 @@ export function fallbackAsk(
     return {
       answer:
         "Open burning of wood, dried leaves, and waste releases toxic PM2.5 and carbon monoxide directly at human breathing height. Avoid all open fires; provide electric heating for security staff and compost organic garden waste instead.",
-      citations: ["B-01"],
+      citations: resolveValidCitations(["B-01"], fallbackPool),
       ops: [],
     };
   }
 
-  // General search fallback: Find best matching cards from the 30 evidence cards
-  const matches = searchCards(query, 3);
+  // Search retrieved cards first (if supplied), then full evidence catalogue
+  const tokenFromRetrieved = retrievedCards.length > 0 ? matchCardsByTokens(query, retrievedCards, 3) : [];
+  const exactMatches = searchCards(query, 3);
+  const tokenFromAll = exactMatches.length > 0 ? exactMatches : matchCardsByTokens(query, evidenceCards, 3);
+  const matches = tokenFromRetrieved.length > 0 ? tokenFromRetrieved : tokenFromAll.length > 0 ? tokenFromAll : retrievedCards.slice(0, 3);
+
   if (matches.length > 0) {
     const primary = matches[0];
+    const seedNote = primary.status === "seed" ? " (common practice seed assumption)" : "";
     const citations = matches.map((m) => m.id);
     return {
-      answer: `${primary.title}: ${primary.claim} [${primary.id}].`,
+      answer: `${primary.title}${seedNote}: ${primary.claim} [${primary.id}].`,
       citations,
       ops: [],
     };
   }
 
-  // Default helpful overview
+  // Default helpful overview backed by verified evidence catalogue
   return {
     answer:
       "For severe winter smog, prioritize staying indoors during morning and evening peaks, seal windows in your main room, and run a certified HEPA air purifier sized for your room volume [B-01].",
-    citations: ["B-01", "B-03"],
+    citations: resolveValidCitations(["B-01", "B-03"], [...evidenceCards]),
     ops: [],
   };
 }

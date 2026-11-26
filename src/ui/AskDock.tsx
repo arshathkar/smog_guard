@@ -4,7 +4,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useStore } from "@/domain/store";
 import { evidenceCards, searchCards } from "@/data/evidence";
-import type { Tightness, AgeBand } from "@/domain/schema";
+import { AgeBandSchema, TightnessSchema } from "@/domain/schema";
 
 interface Message {
   role: "user" | "assistant";
@@ -147,17 +147,26 @@ export function AskDock() {
 
   const handleApplyOp = (op: ProposedOp) => {
     if (op.op === "ADD_MEMBER" && op.ageBand) {
+      const parsedBand = AgeBandSchema.safeParse(op.ageBand);
+      if (!parsedBand.success) {
+        showToast("Ignored unsupported age group in suggestion.");
+        return;
+      }
       addMember({
-        id: `m-${Date.now()}`,
-        name: `Member (${op.ageBand})`,
-        ageBand: op.ageBand as AgeBand,
+        name: `Member (${parsedBand.data})`,
+        ageBand: parsedBand.data,
         sensitive: { breathing: !!op.sensitive, heart: false, pregnancy: false, extraCare: false },
         blocks: [],
       });
       showToast("Added member to your household.");
     } else if (op.op === "SET_ROOM_TIGHTNESS" && op.tightness) {
-      updateRoom("main", { tightness: op.tightness as Tightness });
-      showToast("Updated room tightness to " + String(op.tightness));
+      const parsedTightness = TightnessSchema.safeParse(op.tightness);
+      if (!parsedTightness.success) {
+        showToast("Ignored unsupported room tightness value.");
+        return;
+      }
+      updateRoom("main", { tightness: parsedTightness.data });
+      showToast("Updated room tightness to " + parsedTightness.data);
     } else if (op.op === "SET_PURIFIER" && typeof op.cadrM3h === "number") {
       updateRoom("main", { purifierCadr: op.cadrM3h });
       showToast(`Updated purifier CADR to ${op.cadrM3h} m³/h.`);

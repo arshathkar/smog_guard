@@ -6,8 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "test": "tsx tests/golden-vectors.test.ts",
+    "lint": "eslint . --max-warnings 0",
+    "test": "tsx tests/golden-vectors.test.ts && tsx tests/wiring.test.ts",
     "test:golden": "tsx tests/golden-vectors.test.ts"
   },
   "dependencies": {

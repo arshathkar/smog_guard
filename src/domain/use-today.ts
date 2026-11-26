@@ -3,7 +3,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { SAMPLE_PM25, SAMPLE_PM10, SAMPLE_HOUR, TODAY_OFFSET, getSamplePM25Flat } from "@/data/sample-day";
+import { SAMPLE_PM10, SAMPLE_HOUR, TODAY_OFFSET, getSamplePM25Flat } from "@/data/sample-day";
 import { SAMPLE_MEMBERS, SAMPLE_ROOM } from "@/data/sample-household";
 import { computeAqi, mean24, CATEGORY_INFO } from "@/engines/aqi";
 import { getAdviceLevel, ADVISORY_TEXT, type AdviceLevel } from "@/engines/advice";

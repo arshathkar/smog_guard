@@ -58,6 +58,17 @@ console.log("[G-1] AQI & Category Verification (UT-AQI)");
   assert("PM2.5 90 -> 200", subIndexPM25(90) === 200);
   assert("PM2.5 120 -> 300", subIndexPM25(120) === 300);
   assert("PM2.5 250 -> 400", subIndexPM25(250) === 400);
+
+  // PM10 sub-index breakpoints & hourly level vectors
+  assert("PM10 50 -> 50 Good", subIndexPM10(50) === 50);
+  assert("PM10 100 -> 100 Satisfactory", subIndexPM10(100) === 100);
+  assert("PM10 250 -> 200 Moderate", subIndexPM10(250) === 200);
+  assert("PM10 350 -> 300 Poor", subIndexPM10(350) === 300);
+  assert("PM10 430 -> 400 Very Poor", subIndexPM10(430) === 400);
+  const hlClean = hourlyLevel(25);
+  assert("Hourly PM2.5 25 is good (42)", hlClean.index === 42 && hlClean.category === "good");
+  const hlHour15 = hourlyLevel(149);
+  assert("Hourly PM2.5 149 is very_poor (322)", hlHour15.index === 322 && hlHour15.category === "very_poor");
 }
 
 // ─── G-2 Outdoor Windows ────────────────────────────────────────────
@@ -109,6 +120,17 @@ console.log("\n[G-4] Indoor Mass Balance Model (UT-IND)");
   assert("As-is central daily mean is ~174", approx(mean(asIsCentral), 174, 5), `got ${mean(asIsCentral)}`);
   assert("Closed windows central daily mean is ~159", approx(mean(closedCentral), 159, 5), `got ${mean(closedCentral)}`);
   assert("Purified central daily mean is ~60", approx(mean(purCentral), 60, 5), `got ${mean(purCentral)}`);
+
+  const sampleVol = SAMPLE_ROOM.length * SAMPLE_ROOM.width * SAMPLE_ROOM.height;
+  const sampleAsIs = simulateIndoor(
+    todayPM25,
+    SAMPLE_ROOM.windowsOpenHours,
+    SAMPLE_ROOM.purifierOnHours,
+    { volumeM3: sampleVol, tightness: SAMPLE_ROOM.tightness, purifierCadr: SAMPLE_ROOM.purifierCadr ?? 0 },
+    "central",
+  );
+  assert("SAMPLE_ROOM dimensions equal 48 m³ with 240 CADR", sampleVol === 48 && SAMPLE_ROOM.purifierCadr === 240);
+  assert("SAMPLE_ROOM default day mean is lower with night purifier", mean(sampleAsIs) < mean(asIsCentral));
 }
 
 // ─── G-5 Inhaled Dose ───────────────────────────────────────────────

@@ -1,7 +1,7 @@
 // @req R-008, F1.1
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { GlassCard } from "@/ui/Glass";
 import { searchPlaces } from "@/air/client";
 import { useStore } from "@/domain/store";
@@ -22,7 +22,7 @@ const COMMON_CITIES: Place[] = [
   { name: "Kolkata, West Bengal", lat: 22.57, lon: 88.36, timezone: "Asia/Kolkata" },
 ];
 
-export function PlacePickerModal({ isOpen, onClose }: PlacePickerModalProps) {
+function PlacePickerContent({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Place[]>([]);
   const [loading, setLoading] = useState(false);
@@ -30,42 +30,51 @@ export function PlacePickerModal({ isOpen, onClose }: PlacePickerModalProps) {
   const [geoError, setGeoError] = useState<string | null>(null);
 
   const setPlace = useStore((s) => s.setPlace);
-  const inputRef = useRef<HTMLInputElement>(null);
+
+  const shown = query.trim() ? results : [];
 
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-    } else {
-      setQuery("");
-      setResults([]);
-      setGeoError(null);
-    }
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!query.trim()) {
-      setResults([]);
+    const trimmed = query.trim();
+    if (!trimmed) {
       return;
     }
 
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const places = await searchPlaces(query);
-        setResults(places);
+        const places = await searchPlaces(trimmed, controller.signal);
+        if (!controller.signal.aborted) {
+          setResults(places);
+        }
       } catch {
-        setResults([]);
+        if (!controller.signal.aborted) {
+          setResults([]);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
   }, [query]);
+
+  const handleClose = () => {
+    setQuery("");
+    setResults([]);
+    setGeoError(null);
+    setLoading(false);
+    onClose();
+  };
 
   const selectPlace = (place: Place) => {
     setPlace(place);
-    onClose();
+    handleClose();
   };
 
   const handleUseLocation = () => {
@@ -98,8 +107,6 @@ export function PlacePickerModal({ isOpen, onClose }: PlacePickerModalProps) {
     );
   };
 
-  if (!isOpen) return null;
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
@@ -107,7 +114,7 @@ export function PlacePickerModal({ isOpen, onClose }: PlacePickerModalProps) {
       aria-modal="true"
       aria-label="Select location"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}
     >
       <div className="w-full max-w-md max-h-[90vh] overflow-y-auto">
@@ -115,7 +122,7 @@ export function PlacePickerModal({ isOpen, onClose }: PlacePickerModalProps) {
           <div className="flex items-center justify-between pb-1 border-b border-[var(--glass-border)]">
             <h2 className="text-lg font-bold text-[var(--ink)]">Select Location</h2>
             <button
-              onClick={onClose}
+              onClick={handleClose}
               className="p-1 rounded-full text-[var(--muted)] hover:text-[var(--ink)] min-h-[36px] min-w-[36px] flex items-center justify-center"
               aria-label="Close dialog"
             >
@@ -130,10 +137,14 @@ export function PlacePickerModal({ isOpen, onClose }: PlacePickerModalProps) {
             <div className="relative">
               <input
                 id="place-search"
-                ref={inputRef}
                 type="search"
+                autoFocus
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setQuery(val);
+                  if (!val.trim()) setLoading(false);
+                }}
                 placeholder="e.g. Lucknow, Noida, Patna..."
                 className="w-full px-3 py-2 rounded-[var(--r-control)] border border-[var(--glass-border)] bg-[var(--surface)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)] text-sm"
               />
@@ -160,11 +171,11 @@ export function PlacePickerModal({ isOpen, onClose }: PlacePickerModalProps) {
             <p className="text-xs text-[var(--danger-text)] font-medium">{geoError}</p>
           )}
 
-          {results.length > 0 && (
+          {shown.length > 0 && (
             <div className="space-y-1">
               <p className="text-xs font-semibold text-[var(--muted)]">Search Results</p>
               <div className="space-y-1 max-h-48 overflow-y-auto">
-                {results.map((r, i) => (
+                {shown.map((r, i) => (
                   <button
                     key={`${r.lat}-${r.lon}-${i}`}
                     onClick={() => selectPlace(r)}
@@ -198,4 +209,9 @@ export function PlacePickerModal({ isOpen, onClose }: PlacePickerModalProps) {
       </div>
     </div>
   );
+}
+
+export function PlacePickerModal({ isOpen, onClose }: PlacePickerModalProps) {
+  if (!isOpen) return null;
+  return <PlacePickerContent onClose={onClose} />;
 }

@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { redactText } from "@/ai/redact";
-import { checkUserInput, checkModelOutput } from "@/ai/guard";
+import { checkUserInput, checkStructuredModelOutput } from "@/ai/guard";
 import { SHARED_HEADER, PROMPTS } from "@/ai/prompts";
 import {
   fallbackPlanNarrate,
@@ -155,19 +155,20 @@ export async function POST(req: NextRequest) {
         const data = await res.json();
         const candidate = data.candidates?.[0]?.content?.parts?.[0]?.text;
         if (candidate) {
-          // Validate Model Output through Claims Guard
-          const guardCheck = checkModelOutput(candidate, evidence);
-          if (guardCheck.passed) {
-            try {
-              const parsedOutput = JSON.parse(guardCheck.cleanedText ?? candidate);
-              return NextResponse.json({
-                status: "ok",
-                output: parsedOutput,
-                meta: { provider: "gemini", model: geminiModel, promptVersion: task },
-              });
-            } catch {
-              // JSON parse failure, fallback
+          const stringFacts: Record<string, string> = {};
+          for (const [k, v] of Object.entries(facts)) {
+            if (v !== null && v !== undefined) {
+              stringFacts[k] = String(v);
             }
+          }
+          // Validate Model Output through Claims Guard (including CG-6 facts substitution)
+          const guardCheck = checkStructuredModelOutput(candidate, evidence, stringFacts);
+          if (guardCheck.passed && guardCheck.parsed) {
+            return NextResponse.json({
+              status: "ok",
+              output: guardCheck.parsed,
+              meta: { provider: "gemini", model: geminiModel, promptVersion: task },
+            });
           }
         }
       }
