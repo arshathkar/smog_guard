@@ -148,3 +148,75 @@ export function formatPercentDisplay(
     range: roundRangeOutward(low, high),
   };
 }
+
+export interface DoseComparisonInput {
+  member: Member;
+  blocks: Block[];
+  outdoorPM25: number[];
+  indoorBeforeCentral: number[];
+  indoorAfterSets: {
+    central: number[];
+    conservative: number[];
+    optimistic: number[];
+  };
+  hasRespirator: boolean;
+  fitChecked: boolean;
+}
+
+export interface DoseComparisonResult {
+  doseBefore: number;
+  doseAfter: number;
+  pctDisplay: { central: number; range: [number, number] };
+  blocks: DoseBlock[];
+}
+
+/**
+ * Compare a household member's daily inhaled PM2.5 dose before and after
+ * indoor interventions and optional respirator fit.
+ */
+export function compareMemberDose(input: DoseComparisonInput): DoseComparisonResult {
+  const { member, blocks, outdoorPM25, indoorBeforeCentral, indoorAfterSets, hasRespirator, fitChecked } = input;
+  const doseBefore = computeDose(member, blocks, {
+    outdoorPM25,
+    indoorPM25: indoorBeforeCentral,
+    nonHomeRatio: 0.55,
+  });
+
+  const doseAfterCentral = computeDose(member, blocks, {
+    outdoorPM25,
+    indoorPM25: indoorAfterSets.central,
+    nonHomeRatio: 0.55,
+    maskEffect: 0.7,
+    hasRespirator,
+    fitChecked,
+  });
+
+  const doseAfterCons = computeDose(member, blocks, {
+    outdoorPM25,
+    indoorPM25: indoorAfterSets.conservative,
+    nonHomeRatio: 0.65,
+    maskEffect: 0.5,
+    hasRespirator,
+    fitChecked,
+  });
+
+  const doseAfterOpt = computeDose(member, blocks, {
+    outdoorPM25,
+    indoorPM25: indoorAfterSets.optimistic,
+    nonHomeRatio: 0.45,
+    maskEffect: 0.85,
+    hasRespirator,
+    fitChecked,
+  });
+
+  const pctCentral = percentChange(doseBefore.totalDose, doseAfterCentral.totalDose);
+  const pctLow = percentChange(doseBefore.totalDose, doseAfterCons.totalDose);
+  const pctHigh = percentChange(doseBefore.totalDose, doseAfterOpt.totalDose);
+
+  return {
+    doseBefore: doseBefore.totalDose,
+    doseAfter: doseAfterCentral.totalDose,
+    pctDisplay: formatPercentDisplay(pctCentral, pctLow, pctHigh),
+    blocks: doseAfterCentral.blocks,
+  };
+}

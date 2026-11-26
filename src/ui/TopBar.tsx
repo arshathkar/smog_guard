@@ -21,21 +21,19 @@ export function TopBar({ placeName, aiStatus }: TopBarProps) {
     placeName ??
     (storePlace ? storePlace.name.split(",")[0] : sampleMode ? "Delhi (Sample)" : "Select a city");
 
-  const effectiveAiStatus =
-    aiStatus ?? (aiEnabled ? "on" : "off");
+  const effectiveAiStatus = aiStatus ?? (aiEnabled ? "on" : "off");
 
-  const aiColors = {
-    on: { bg: "var(--success-bg)", text: "var(--success-text)", label: "AI on" },
-    busy: { bg: "var(--warning-bg)", text: "var(--warning-text)", label: "AI busy" },
-    off: { bg: "var(--info-bg)", text: "var(--info-text)", label: "AI off" },
+  const aiStyles = {
+    on: { chipCls: "status-success", dotCls: "dot-success", label: "AI on" },
+    busy: { chipCls: "status-warning", dotCls: "dot-warning", label: "AI busy" },
+    off: { chipCls: "status-info", dotCls: "dot-info", label: "AI off" },
   };
-  const ai = aiColors[effectiveAiStatus];
+  const ai = aiStyles[effectiveAiStatus];
 
   return (
     <>
       <header className="sticky top-0 z-40 glass-strong border-b border-[var(--glass-border)]">
         <div className="flex items-center justify-between px-[var(--sp-4)] py-[var(--sp-3)] max-w-5xl mx-auto">
-          {/* Place name with picker trigger */}
           <button
             onClick={() => setShowPlacePicker(true)}
             className="flex items-center gap-1.5 text-sm font-semibold text-[var(--ink)] hover:text-[var(--brand-strong)] transition-colors min-h-[36px]"
@@ -70,22 +68,15 @@ export function TopBar({ placeName, aiStatus }: TopBarProps) {
           </button>
 
           <div className="flex items-center gap-2">
-            {/* AI status chip */}
             <span
-              className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full"
-              style={{ backgroundColor: ai.bg, color: ai.text }}
+              className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full ${ai.chipCls}`}
               role="status"
               aria-live="polite"
             >
-              <span
-                className="w-1.5 h-1.5 rounded-full"
-                style={{ backgroundColor: ai.text }}
-                aria-hidden="true"
-              />
+              <span className={`w-1.5 h-1.5 rounded-full ${ai.dotCls}`} aria-hidden="true" />
               {ai.label}
             </span>
 
-            {/* Settings link */}
             <Link
               href="/settings"
               className="p-2 rounded-[var(--r-control)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--glass-2)] transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center"
@@ -109,10 +100,7 @@ export function TopBar({ placeName, aiStatus }: TopBarProps) {
         </div>
       </header>
 
-      <PlacePickerModal
-        isOpen={showPlacePicker}
-        onClose={() => setShowPlacePicker(false)}
-      />
+      <PlacePickerModal isOpen={showPlacePicker} onClose={() => setShowPlacePicker(false)} />
     </>
   );
 }

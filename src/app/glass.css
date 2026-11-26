@@ -1,0 +1,162 @@
+/* ─── Glass Layers & Ambient Aura ─── */
+
+/* L1: Backdrop blobs — fixed soft gradient glows with slow ambient pulse */
+.backdrop-blobs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+@keyframes auraPulse {
+  0%,
+  100% {
+    transform: scale(1) translate(0, 0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.15) translate(25px, -20px);
+    opacity: 0.5;
+  }
+}
+
+.backdrop-blobs::before,
+.backdrop-blobs::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.38;
+}
+
+.backdrop-blobs::before {
+  width: 45vw;
+  height: 45vw;
+  max-width: 550px;
+  max-height: 550px;
+  top: -10%;
+  right: -5%;
+  background: radial-gradient(circle, var(--blob-teal), transparent 70%);
+  animation: auraPulse 14s ease-in-out infinite alternate;
+}
+
+.backdrop-blobs::after {
+  width: 40vw;
+  height: 40vw;
+  max-width: 500px;
+  max-height: 500px;
+  bottom: 10%;
+  left: -5%;
+  background: radial-gradient(circle, var(--blob-indigo), transparent 70%);
+  animation: auraPulse 18s ease-in-out infinite alternate-reverse;
+}
+
+.blob-amber {
+  position: absolute;
+  width: 32vw;
+  height: 32vw;
+  max-width: 420px;
+  max-height: 420px;
+  top: 45%;
+  right: 18%;
+  border-radius: 50%;
+  filter: blur(85px);
+  opacity: 0.32;
+  background: radial-gradient(circle, var(--blob-amber), transparent 70%);
+  pointer-events: none;
+  animation: auraPulse 22s ease-in-out infinite alternate;
+}
+
+/* L2: Glass card */
+.glass-card {
+  background: var(--glass-2);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-1);
+  position: relative;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.glass-card:hover {
+  border-color: var(--glass-border-highlight);
+}
+
+/* L3: Strong glass */
+.glass-strong {
+  background: var(--glass-3);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-1);
+}
+
+/* Radiant gradient button helper */
+.btn-radiant {
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-secondary) 100%);
+  color: var(--on-brand);
+  font-weight: 700;
+  transition:
+    opacity 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.1s ease;
+  box-shadow: 0 4px 16px -2px var(--brand-glow);
+}
+
+.btn-radiant:hover {
+  opacity: 0.95;
+  box-shadow: 0 6px 24px 0 var(--brand-glow);
+}
+
+.btn-radiant:active {
+  transform: scale(0.98);
+}
+
+/* Fallback: no backdrop-filter support */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-card,
+  .glass-strong {
+    background: var(--surface-solid);
+    backdrop-filter: none;
+  }
+}
+
+/* ─── Reduced transparency & high contrast ─── */
+[data-glass="reduced"] .glass-card,
+[data-glass="reduced"] .glass-strong {
+  background: var(--surface-solid);
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-card,
+  .glass-strong {
+    background: var(--surface-solid);
+    backdrop-filter: none;
+  }
+
+  .backdrop-blobs::before,
+  .backdrop-blobs::after,
+  .blob-amber {
+    opacity: 0.12;
+  }
+}
+
+[data-contrast="high"] .glass-card,
+[data-contrast="high"] .glass-strong {
+  background: var(--surface-solid);
+  backdrop-filter: none;
+  border-width: 2px;
+  border-color: var(--ink);
+}
+
+[data-contrast="high"] .text-muted {
+  color: var(--ink);
+}
+

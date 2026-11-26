@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import "./globals.css";
+import "./base.css";
+import "./tokens.css";
+import "./glass.css";
 import { PreferenceApplier } from "@/ui/PreferenceApplier";
 
 const inter = Inter({

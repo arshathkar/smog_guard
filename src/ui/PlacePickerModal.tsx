@@ -1,10 +1,9 @@
 // @req R-008, F1.1
 "use client";
 
-import { useState, useEffect } from "react";
 import { GlassCard } from "@/ui/Glass";
-import { searchPlaces } from "@/air/client";
 import { useStore } from "@/domain/store";
+import { usePlaceSearch } from "@/ui/usePlaceSearch";
 import type { Place } from "@/domain/schema";
 
 interface PlacePickerModalProps {
@@ -23,88 +22,22 @@ const COMMON_CITIES: Place[] = [
 ];
 
 function PlacePickerContent({ onClose }: { onClose: () => void }) {
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<Place[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [geoLoading, setGeoLoading] = useState(false);
-  const [geoError, setGeoError] = useState<string | null>(null);
-
   const setPlace = useStore((s) => s.setPlace);
 
-  const shown = query.trim() ? results : [];
-
-  useEffect(() => {
-    const trimmed = query.trim();
-    if (!trimmed) {
-      return;
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      try {
-        const places = await searchPlaces(trimmed, controller.signal);
-        if (!controller.signal.aborted) {
-          setResults(places);
-        }
-      } catch {
-        if (!controller.signal.aborted) {
-          setResults([]);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }, 300);
-
-    return () => {
-      controller.abort();
-      clearTimeout(timer);
-    };
-  }, [query]);
-
-  const handleClose = () => {
-    setQuery("");
-    setResults([]);
-    setGeoError(null);
-    setLoading(false);
+  const search = usePlaceSearch((place) => {
+    setPlace(place);
     onClose();
-  };
+  });
 
   const selectPlace = (place: Place) => {
     setPlace(place);
-    handleClose();
+    search.reset();
+    onClose();
   };
 
-  const handleUseLocation = () => {
-    if (!navigator.geolocation) {
-      setGeoError("Geolocation is not supported by your browser");
-      return;
-    }
-
-    setGeoLoading(true);
-    setGeoError(null);
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = Math.round(pos.coords.latitude * 100) / 100;
-        const lon = Math.round(pos.coords.longitude * 100) / 100;
-        const place: Place = {
-          name: `Current Location (${lat}°, ${lon}°)`,
-          lat,
-          lon,
-          timezone: "Asia/Kolkata",
-        };
-        selectPlace(place);
-        setGeoLoading(false);
-      },
-      () => {
-        setGeoError("Location permission denied or unavailable.");
-        setGeoLoading(false);
-      },
-      { timeout: 8000 }
-    );
+  const handleClose = () => {
+    search.reset();
+    onClose();
   };
 
   return (
@@ -139,16 +72,12 @@ function PlacePickerContent({ onClose }: { onClose: () => void }) {
                 id="place-search"
                 type="search"
                 autoFocus
-                value={query}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setQuery(val);
-                  if (!val.trim()) setLoading(false);
-                }}
+                value={search.query}
+                onChange={(e) => search.handleQueryChange(e.target.value)}
                 placeholder="e.g. Lucknow, Noida, Patna..."
                 className="w-full px-3 py-2 rounded-[var(--r-control)] border border-[var(--glass-border)] bg-[var(--surface)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)] text-sm"
               />
-              {loading && (
+              {search.loading && (
                 <span className="absolute right-3 top-2.5 text-xs text-[var(--muted)] animate-pulse">
                   Searching...
                 </span>
@@ -157,25 +86,23 @@ function PlacePickerContent({ onClose }: { onClose: () => void }) {
           </div>
 
           <button
-            onClick={handleUseLocation}
-            disabled={geoLoading}
+            onClick={search.handleUseLocation}
+            disabled={search.geoLoading}
             className="w-full py-2 px-3 rounded-[var(--r-control)] border border-[var(--brand)] text-[var(--brand-strong)] text-sm font-medium hover:bg-[var(--glass-2)] transition-colors flex items-center justify-center gap-2 min-h-[40px]"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polygon points="3 11 22 2 13 21 11 13 3 11" />
             </svg>
-            {geoLoading ? "Detecting location..." : "Use device location"}
+            {search.geoLoading ? "Detecting location..." : "Use device location"}
           </button>
 
-          {geoError && (
-            <p className="text-xs text-[var(--danger-text)] font-medium">{geoError}</p>
-          )}
+          {search.geoError && <p className="text-xs text-[var(--danger-text)] font-medium">{search.geoError}</p>}
 
-          {shown.length > 0 && (
+          {search.shown.length > 0 && (
             <div className="space-y-1">
               <p className="text-xs font-semibold text-[var(--muted)]">Search Results</p>
               <div className="space-y-1 max-h-48 overflow-y-auto">
-                {shown.map((r, i) => (
+                {search.shown.map((r, i) => (
                   <button
                     key={`${r.lat}-${r.lon}-${i}`}
                     onClick={() => selectPlace(r)}

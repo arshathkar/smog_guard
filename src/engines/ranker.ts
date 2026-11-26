@@ -113,3 +113,79 @@ export function rankActions(inputs: RankInput[]): RankedAction[] {
 export function roundScore(score: number): number {
   return Math.round(score * 10000) / 10000;
 }
+
+/** Build the standard candidate action inputs evaluated on Today's plan. */
+export function buildTodayRankInputs(isMemberSensitive: boolean): RankInput[] {
+  return [
+    {
+      actionId: "indoor.seal_and_filter",
+      exposureChangePercent: 40,
+      sensitiveMemberAffected: isMemberSensitive,
+      kgCo2ePerWeek: 0,
+      gPm25PerWeek: 0,
+      effort: 0.25,
+      cost: 0,
+      confidence: "medium",
+    },
+    {
+      actionId: "routine.n95_commute",
+      exposureChangePercent: 30,
+      sensitiveMemberAffected: false,
+      kgCo2ePerWeek: 0,
+      gPm25PerWeek: 0,
+      effort: 0.25,
+      cost: 0.25,
+      confidence: "low",
+    },
+    {
+      actionId: "routine.play_indoors",
+      exposureChangePercent: 15,
+      sensitiveMemberAffected: isMemberSensitive,
+      kgCo2ePerWeek: 0,
+      gPm25PerWeek: 0,
+      effort: 0.25,
+      cost: 0,
+      confidence: "medium",
+    },
+    {
+      actionId: "routine.walk_indoors",
+      exposureChangePercent: 12,
+      sensitiveMemberAffected: isMemberSensitive,
+      kgCo2ePerWeek: 0,
+      gPm25PerWeek: 0,
+      effort: 0.5,
+      cost: 0,
+      confidence: "medium",
+    },
+    {
+      actionId: "community.stop_wood_burning",
+      exposureChangePercent: 0,
+      sensitiveMemberAffected: false,
+      kgCo2ePerWeek: 0,
+      gPm25PerWeek: 150,
+      effort: 0.5,
+      cost: 0.25,
+      confidence: "medium",
+    },
+    {
+      actionId: "alt.metro_3_days",
+      exposureChangePercent: 0,
+      sensitiveMemberAffected: false,
+      kgCo2ePerWeek: 8.6,
+      gPm25PerWeek: 0,
+      effort: 0.5,
+      cost: 0.25,
+      confidence: "high",
+    },
+    {
+      actionId: "indoor.windows_closed_only",
+      exposureChangePercent: 6,
+      sensitiveMemberAffected: isMemberSensitive,
+      kgCo2ePerWeek: 0,
+      gPm25PerWeek: 0,
+      effort: 0.25,
+      cost: 0,
+      confidence: "medium",
+    },
+  ];
+}

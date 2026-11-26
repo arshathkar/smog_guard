@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+/* ─── Base Styles ─── */
+html {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--page);
+  color: var(--ink);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Tabular figures for numbers */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Text Size ─── */
+[data-text-size="large"] {
+  font-size: 110%;
+}
+
+[data-text-size="larger"] {
+  font-size: 120%;
+}
+
+/* ─── Forced colors ─── */
+@media (forced-colors: active) {
+  .glass-card,
+  .glass-strong {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .backdrop-blobs,
+  .blob-amber {
+    display: none;
+  }
+}
+
+/* ─── Reduced motion ─── */
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* ─── Focus ring ─── */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ─── Print ─── */
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  .glass-card,
+  .glass-strong {
+    background: white;
+    border: 1px solid #ccc;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .backdrop-blobs,
+  .blob-amber,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* ─── Skip to content ─── */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 16px;
+  z-index: 100;
+  padding: 8px 16px;
+  background: var(--brand);
+  color: var(--on-brand);
+  border-radius: var(--r-control);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+/* ─── Semantic Status & AQI Utility Classes ─── */
+.status-success {
+  background-color: var(--success-bg);
+  color: var(--success-text);
+}
+
+.status-warning {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.status-danger {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.status-info {
+  background-color: var(--info-bg);
+  color: var(--info-text);
+}
+
+.dot-success {
+  background-color: var(--success-text);
+}
+
+.dot-warning {
+  background-color: var(--warning-text);
+}
+
+.dot-info {
+  background-color: var(--info-text);
+}
+
+.aqi-chip-good,
+.aqi-chip-satisfactory,
+.aqi-chip-moderate,
+.aqi-chip-poor,
+.aqi-chip-very_poor,
+.aqi-chip-severe {
+  border: 1.5px solid currentColor;
+}
+
+.aqi-chip-good {
+  background-color: var(--aqi-good-bg);
+  color: var(--aqi-good-text);
+}
+.aqi-chip-satisfactory {
+  background-color: var(--aqi-satisfactory-bg);
+  color: var(--aqi-satisfactory-text);
+}
+.aqi-chip-moderate {
+  background-color: var(--aqi-moderate-bg);
+  color: var(--aqi-moderate-text);
+}
+.aqi-chip-poor {
+  background-color: var(--aqi-poor-bg);
+  color: var(--aqi-poor-text);
+}
+.aqi-chip-very_poor {
+  background-color: var(--aqi-verypoor-bg);
+  color: var(--aqi-verypoor-text);
+}
+.aqi-chip-severe {
+  background-color: var(--aqi-severe-bg);
+  color: var(--aqi-severe-text);
+}
+
+.border-aqi-good {
+  border-left-color: var(--aqi-good-bg);
+}
+.border-aqi-satisfactory {
+  border-left-color: var(--aqi-satisfactory-bg);
+}
+.border-aqi-moderate {
+  border-left-color: var(--aqi-moderate-bg);
+}
+.border-aqi-poor {
+  border-left-color: var(--aqi-poor-bg);
+}
+.border-aqi-very_poor {
+  border-left-color: var(--aqi-verypoor-bg);
+}
+.border-aqi-severe {
+  border-left-color: var(--aqi-severe-bg);
+}
+
+.text-aqi-display {
+  font-size: var(--text-number);
+  color: var(--ink);
+}
+

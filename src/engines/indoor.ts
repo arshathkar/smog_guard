@@ -123,7 +123,7 @@ export function steadyStateRatio(
 }
 
 /** Day mean from an array of hourly values */
-export function dayMean(hourlyValues: number[]): number {
+export function dayMean(hourlyValues: readonly number[]): number {
   if (hourlyValues.length === 0) return 0;
   return hourlyValues.reduce((a, b) => a + b, 0) / hourlyValues.length;
 }
@@ -133,4 +133,30 @@ export function periodMean(hourlyValues: number[], startHour: number, endHour: n
   const slice = hourlyValues.slice(startHour, endHour);
   if (slice.length === 0) return 0;
   return slice.reduce((a, b) => a + b, 0) / slice.length;
+}
+
+export interface ScenarioSummary {
+  central: number;
+  low: number;
+  high: number;
+  centralHourly: number[];
+}
+
+/**
+ * Simulate all three parameter sets for a room scenario and return rounded daily means.
+ * Uses central, conservative (low removal), and optimistic (high removal) sets.
+ */
+export function simulateScenarioRange(
+  outdoorPM25: number[],
+  windowOpenHours: number[],
+  purifierOnHours: number[],
+  config: IndoorConfig,
+): ScenarioSummary {
+  const all = simulateIndoorAllSets(outdoorPM25, windowOpenHours, purifierOnHours, config);
+  return {
+    central: Math.round(dayMean(all.central)),
+    low: Math.round(dayMean(all.conservative)),
+    high: Math.round(dayMean(all.optimistic)),
+    centralHourly: all.central,
+  };
 }
