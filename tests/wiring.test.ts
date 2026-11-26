@@ -3,6 +3,8 @@
 import { checkModelOutput, checkStructuredModelOutput } from "@/ai/guard";
 import { fallbackAsk } from "@/ai/fallback";
 import { useStore } from "@/domain/store";
+import { evidenceCards, EvidenceCardSchema } from "@/data/evidence";
+import { ACTIONS, ActionSchema } from "@/data/actions";
 
 let passed = 0;
 let failed = 0;
@@ -95,6 +97,17 @@ console.log("\n[STEP 1 WIRING VERIFICATION]");
     "setLifestyle persists updated lifestyle choices",
     state.lifestyle.cookingFuel === "electric" && state.lifestyle.heating === "electric",
   );
+}
+
+// 4. Evidence & Actions datasets validate against Zod schemas and cross-references
+{
+  const validCards = evidenceCards.every((c) => EvidenceCardSchema.safeParse(c).success);
+  assert("All 30 evidence cards pass EvidenceCardSchema", validCards && evidenceCards.length === 30);
+
+  const validActions = ACTIONS.every((a) => ActionSchema.safeParse(a).success);
+  const cardIds = new Set(evidenceCards.map((c) => c.id));
+  const refsValid = ACTIONS.every((a) => a.evidence.every((id) => cardIds.has(id)));
+  assert("All actions pass ActionSchema and cite valid evidence IDs", validActions && refsValid);
 }
 
 console.log(`WIRING RESULTS: ${passed} PASSED, ${failed} FAILED\n`);
