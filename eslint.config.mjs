@@ -39,7 +39,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["tests/golden-vectors.test.ts", "tests/wiring.test.ts"],
+    files: ["tests/golden-vectors.test.ts"],
     rules: {
       "no-console": "off",
       "max-lines": "off",

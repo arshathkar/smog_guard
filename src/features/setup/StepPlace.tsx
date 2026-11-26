@@ -57,6 +57,7 @@ export function StepPlace({
           type="search"
           value={query}
           onChange={(e) => onSearch(e.target.value)}
+          aria-label={t("setup.place.label")}
           placeholder={t("setup.place.placeholder")}
           className="w-full px-3 py-2 rounded-[var(--r-control)] text-sm border border-[var(--glass-border)] bg-[var(--surface-solid)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
         />

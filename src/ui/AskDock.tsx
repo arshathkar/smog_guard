@@ -49,7 +49,10 @@ function AskLauncherButton({ isOpen, onToggle }: { isOpen: boolean; onToggle: ()
       <button
         onClick={onToggle}
         className="flex items-center gap-2 px-4 py-2.5 rounded-full shadow-xl text-sm btn-radiant transition-all duration-200 hover:scale-105 min-h-[44px] cursor-pointer"
-        aria-label={isOpen ? "Close AI Assistant" : "Open SmogGuard Assistant"}
+        aria-label={
+          isOpen ? "Ask Assistant — close AI Assistant" : "Ask Assistant — open SmogGuard Assistant"
+        }
+        aria-expanded={isOpen}
       >
         <svg
           width="18"

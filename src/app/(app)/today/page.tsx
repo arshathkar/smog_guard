@@ -61,6 +61,9 @@ export default function TodayPage() {
 
   return (
     <div className="space-y-4 max-w-2xl mx-auto">
+      <h1 className="text-[var(--text-h1)] font-bold text-[var(--ink)]">
+        {t("today.title", { place: data.placeName.split(",")[0] })}
+      </h1>
       <TodayStatusBanners
         sampleMode={plan.sampleMode}
         isCalibrated={data.isCalibrated}

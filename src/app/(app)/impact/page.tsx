@@ -23,7 +23,7 @@ export default function ImpactPage() {
           className={`text-left p-3 rounded-[var(--r-card)] transition-all min-h-[48px] ${
             impact.activeTab === "air"
               ? "glass-strong border-2 border-[var(--brand)] shadow-sm"
-              : "glass-card opacity-70 hover:opacity-100"
+              : "glass-card hover:border-[var(--brand)]"
           }`}
         >
           <h2 className="text-sm font-bold text-[var(--ink)]">{t("impact.track.air")}</h2>
@@ -37,7 +37,7 @@ export default function ImpactPage() {
           className={`text-left p-3 rounded-[var(--r-card)] transition-all min-h-[48px] ${
             impact.activeTab === "city"
               ? "glass-strong border-2 border-[var(--brand)] shadow-sm"
-              : "glass-card opacity-70 hover:opacity-100"
+              : "glass-card hover:border-[var(--brand)]"
           }`}
         >
           <h2 className="text-sm font-bold text-[var(--ink)]">{t("impact.track.city")}</h2>

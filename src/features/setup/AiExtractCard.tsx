@@ -29,6 +29,7 @@ export function AiExtractCard({
           type="text"
           value={sentence}
           onChange={(e) => onSentenceChange(e.target.value)}
+          aria-label={t("setup.ai.title")}
           placeholder={t("setup.ai.placeholder")}
           className="flex-1 px-3 py-2 rounded-[var(--r-control)] text-sm border border-[var(--glass-border)] bg-[var(--surface-solid)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
         />

@@ -12,9 +12,11 @@
     "knip": "knip",
     "lint:circular": "madge --circular --extensions ts,tsx src",
     "lint:dup": "jscpd src",
-    "test": "tsx tests/golden-vectors.test.ts && tsx tests/wiring.test.ts",
+    "test": "npm run test:golden && vitest run",
     "test:golden": "tsx tests/golden-vectors.test.ts",
-    "verify": "tsc --noEmit && npm run lint && npm run format:check && npm run knip && npm run lint:circular && npm run lint:dup && npm test && npm run build"
+    "test:coverage": "npm run test:golden && vitest run --coverage",
+    "test:e2e": "playwright test",
+    "verify": "tsc --noEmit && npm run lint && npm run format:check && npm run knip && npm run lint:circular && npm run lint:dup && npm run test:coverage && npm run build"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -24,18 +26,29 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "fast-check": "^4.11.0",
     "jscpd": "^5.4.3",
+    "jsdom": "^31.0.1",
     "knip": "^6.48.0",
     "madge": "^8.0.0",
     "prettier": "^3.10.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.2"
   }
 }

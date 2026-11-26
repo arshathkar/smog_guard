@@ -38,6 +38,7 @@ export function AskInputBar({ query, loading, onQueryChange, onSubmit }: AskInpu
           autoFocus
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
+          aria-label="Ask about air, purifiers, or daily habits"
           placeholder="Ask about air, purifiers, or daily habits..."
           className="flex-1 px-4 py-2 rounded-full text-sm border border-[var(--glass-border)] bg-[var(--page)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
         />

@@ -19,8 +19,11 @@ function RoomDimensionsGrid({
   return (
     <div className="grid grid-cols-3 gap-2 text-xs">
       <div>
-        <label className="text-[var(--muted)] block mb-1">{t("setup.room.length")}</label>
+        <label htmlFor={`room-${r.id}-length`} className="text-[var(--muted)] block mb-1">
+          {t("setup.room.length")}
+        </label>
         <input
+          id={`room-${r.id}-length`}
           type="number"
           step="0.5"
           min="1"
@@ -32,8 +35,11 @@ function RoomDimensionsGrid({
         />
       </div>
       <div>
-        <label className="text-[var(--muted)] block mb-1">{t("setup.room.width")}</label>
+        <label htmlFor={`room-${r.id}-width`} className="text-[var(--muted)] block mb-1">
+          {t("setup.room.width")}
+        </label>
         <input
+          id={`room-${r.id}-width`}
           type="number"
           step="0.5"
           min="1"
@@ -45,8 +51,11 @@ function RoomDimensionsGrid({
         />
       </div>
       <div>
-        <label className="text-[var(--muted)] block mb-1">{t("setup.room.height")}</label>
+        <label htmlFor={`room-${r.id}-height`} className="text-[var(--muted)] block mb-1">
+          {t("setup.room.height")}
+        </label>
         <input
+          id={`room-${r.id}-height`}
           type="number"
           step="0.2"
           min="2"
@@ -71,8 +80,11 @@ function RoomAirControlsGrid({
   return (
     <div className="grid grid-cols-2 gap-2 text-xs">
       <div>
-        <label className="text-[var(--muted)] block mb-1">{t("setup.room.cadrLabel")}</label>
+        <label htmlFor={`room-${r.id}-cadr`} className="text-[var(--muted)] block mb-1">
+          {t("setup.room.cadrLabel")}
+        </label>
         <input
+          id={`room-${r.id}-cadr`}
           type="number"
           min="0"
           max="2000"
@@ -86,8 +98,11 @@ function RoomAirControlsGrid({
         <span className="text-[10px] text-[var(--muted)]">{t("setup.room.cadrHint")}</span>
       </div>
       <div>
-        <label className="text-[var(--muted)] block mb-1">{t("setup.room.tightness")}</label>
+        <label htmlFor={`room-${r.id}-tightness`} className="text-[var(--muted)] block mb-1">
+          {t("setup.room.tightness")}
+        </label>
         <select
+          id={`room-${r.id}-tightness`}
           value={r.tightness}
           onChange={(e) => {
             const parsed = TightnessSchema.safeParse(e.target.value);
