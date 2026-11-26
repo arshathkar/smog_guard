@@ -19,7 +19,8 @@ export const commonCopy: Record<string, string> = {
   "landing.card2.body": "Know if your purifier fits your room and when shutting windows works.",
   "landing.card3.title": "Honest impact",
   "landing.card3.body": "Two-track accountability: your family's dose versus city emissions.",
-  "landing.footer": "Open-Meteo CAMS data (CC BY 4.0) · MoHFW & NCDC advisories · Built in strict TypeScript.",
+  "landing.footer":
+    "Open-Meteo CAMS data (CC BY 4.0) · MoHFW & NCDC advisories · Built in strict TypeScript.",
   "landing.aboutLink": "About & Challenge Alignment",
   "nav.today": "Today",
   "nav.home": "Home",
@@ -33,11 +34,14 @@ export const commonCopy: Record<string, string> = {
   "nav.backToday": "← Back to Today",
   "label.estimate": "Estimate",
   "label.pmEstimate": "PM-based estimate",
-  "label.source.openMeteo": "Source: Open-Meteo, CAMS model. About 45 km grid, 3-hourly steps, updated every 12 hours.",
+  "label.source.openMeteo":
+    "Source: Open-Meteo, CAMS model. About 45 km grid, 3-hourly steps, updated every 12 hours.",
   "label.source.sample": "Sample data. Synthetic, not real measurements.",
   "label.source.manual": "Adjusted with your reading",
-  "label.attribution": "Air quality data from Open-Meteo.com, based on CAMS ENSEMBLE data (CC BY 4.0).",
-  "label.modelNote": "Model estimate for about a 45 km area, updated every 12 hours. Your street may differ.",
+  "label.attribution":
+    "Air quality data from Open-Meteo.com, based on CAMS ENSEMBLE data (CC BY 4.0).",
+  "label.modelNote":
+    "Model estimate for about a 45 km area, updated every 12 hours. Your street may differ.",
   "conf.high": "High confidence",
   "conf.medium": "Medium confidence",
   "conf.low": "Low confidence",

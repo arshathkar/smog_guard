@@ -11,7 +11,8 @@ export const communityCopy: Record<string, string> = {
   "community.owner.guards": "Guards",
   "community.owner.residents": "Residents",
   "community.commuteNote": "Student commute guidance: {{guidance}}",
-  "community.room.achNote": "Target: 4.8 air changes per hour for smoke mitigation. Achieved: {{ach}} eACH.",
+  "community.room.achNote":
+    "Target: 4.8 air changes per hour for smoke mitigation. Achieved: {{ach}} eACH.",
   "community.burn.title": "Collective Impact Calculator (G-9)",
   "community.burn.households": "Households participating: {{count}}",
   "community.burn.materialLabel": "Avoided Burning Material",
@@ -36,6 +37,8 @@ export const communityCopy: Record<string, string> = {
   "community.school.cut": "Cut back: shorter and lighter, in the cleanest hour of the day.",
   "community.school.indoors": "Indoors",
   "community.room.title": "Clean-air room planner",
-  "community.room.result": "For {{each}} air changes an hour, you need {{n}} units of {{cadr}} m³ an hour.",
-  "community.aggregate": "If {{n}} households do this, the total is about {{amount}} (range {{low}} to {{high}}).",
+  "community.room.result":
+    "For {{each}} air changes an hour, you need {{n}} units of {{cadr}} m³ an hour.",
+  "community.aggregate":
+    "If {{n}} households do this, the total is about {{amount}} (range {{low}} to {{high}}).",
 };

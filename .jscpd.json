@@ -1,0 +1,6 @@
+{
+  "threshold": 3,
+  "reporters": ["console"],
+  "ignore": ["**/*.test.ts", "**/*.test.tsx", "src/data/sample-day.ts", "src/copy/**"],
+  "absolute": false
+}

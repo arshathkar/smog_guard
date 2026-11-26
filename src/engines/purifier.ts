@@ -5,7 +5,7 @@
 
 // ─── Types ──────────────────────────────────────────────────────────
 
-export type PurifierTier = "too_small" | "partial" | "recommended" | "smoke_grade";
+type PurifierTier = "too_small" | "partial" | "recommended" | "smoke_grade";
 
 export interface PurifierResult {
   /** Effective air changes per hour, 2 decimals */
@@ -28,7 +28,10 @@ function tierFromEACH(eACH: number): PurifierTier {
   return "too_small";
 }
 
-/** Compute purifier sizing for a room */
+/**
+ * Compute purifier sizing metrics (eACH in hr⁻¹, tiers, and required CADR in m³/h) for a room volume (m³).
+ * Edge cases: returns "too_small" when eACH < 2.0; expects positive `volumeM3`.
+ */
 export function purifierSizing(cadrM3h: number, volumeM3: number): PurifierResult {
   const eACH = cadrM3h / volumeM3;
   return {
@@ -40,7 +43,10 @@ export function purifierSizing(cadrM3h: number, volumeM3: number): PurifierResul
   };
 }
 
-/** How many units of a given CADR are needed to reach target eACH */
+/**
+ * Calculate integer number of purifier units of a given `unitCADR` (m³/h) required to reach `targetEACH` (hr⁻¹).
+ * Edge cases: rounds unit count upward with `Math.ceil` and returns achieved eACH.
+ */
 export function unitsNeeded(
   targetEACH: number,
   unitCADR: number,
@@ -51,7 +57,10 @@ export function unitsNeeded(
   return { units, eACH: achieved };
 }
 
-/** Purifier electricity: kWh and kg CO₂e per day */
+/**
+ * Compute daily purifier energy use (kWh/day) and electricity CO₂e emissions (kg CO₂e/day).
+ * Units: power in watts, runtime in hours/day, grid factor in kg CO₂/kWh (default 0.727).
+ */
 export function purifierElectricity(
   watts: number,
   hoursPerDay: number,

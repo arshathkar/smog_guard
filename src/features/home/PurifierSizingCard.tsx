@@ -18,6 +18,7 @@ const TIER_FILLS: Record<string, string> = {
   smoke_grade: "var(--success-text)",
 };
 
+/** Render eACH purifier sizing gauge, tier badge, and required CADR (m³/h) summary. */
 export function PurifierSizingCard({ pur }: { pur: PurifierResult }) {
   const barWidth = Math.min(100, (pur.eACH / 10) * 100);
   const tierLabel = t(`purifier.tier.${pur.tier}`);
@@ -30,7 +31,9 @@ export function PurifierSizingCard({ pur }: { pur: PurifierResult }) {
         {t("purifier.each", { each: pur.eACH.toFixed(1) })}
       </h2>
       <div className="flex items-baseline gap-2">
-        <span className="text-3xl font-bold tabular-nums text-[var(--ink)]">{pur.eACH.toFixed(1)}</span>
+        <span className="text-3xl font-bold tabular-nums text-[var(--ink)]">
+          {pur.eACH.toFixed(1)}
+        </span>
         <span className="text-sm text-[var(--muted)]">{t("home.unitAch")}</span>
       </div>
 
@@ -49,7 +52,8 @@ export function PurifierSizingCard({ pur }: { pur: PurifierResult }) {
       </div>
 
       <p className="text-sm text-[var(--muted)]">
-        {t("purifier.maxRoom", { volume: pur.maxVolumeFor4_8 })} {t("purifier.need", { cadr: pur.neededCADR4_8 })}
+        {t("purifier.maxRoom", { volume: pur.maxVolumeFor4_8 })}{" "}
+        {t("purifier.need", { cadr: pur.neededCADR4_8 })}
       </p>
       <ConfidenceChip level="high" />
     </GlassCard>

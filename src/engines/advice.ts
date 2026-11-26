@@ -10,14 +10,18 @@ import type { Category } from "@/domain/schema";
 export type AdviceLevel = 0 | 1 | 2 | 3 | 4;
 
 const ADVICE_MATRIX: Record<Category, { general: AdviceLevel; sensitive: AdviceLevel }> = {
-  good:         { general: 0, sensitive: 0 },
+  good: { general: 0, sensitive: 0 },
   satisfactory: { general: 0, sensitive: 1 },
-  moderate:     { general: 1, sensitive: 2 },
-  poor:         { general: 3, sensitive: 3 },
-  very_poor:    { general: 3, sensitive: 4 },
-  severe:       { general: 3, sensitive: 4 },
+  moderate: { general: 1, sensitive: 2 },
+  poor: { general: 3, sensitive: 3 },
+  very_poor: { general: 3, sensitive: 4 },
+  severe: { general: 3, sensitive: 4 },
 };
 
+/**
+ * Look up MoHFW/NCDC advice level (0 = no precautions .. 4 = stay indoors) by NAQI category and sensitivity.
+ * Edge cases: sensitive members receive elevated advice in satisfactory, moderate, very_poor, and severe air.
+ */
 export function getAdviceLevel(category: Category, isSensitive: boolean): AdviceLevel {
   const entry = ADVICE_MATRIX[category];
   return isSensitive ? entry.sensitive : entry.general;
@@ -67,10 +71,10 @@ export const ADVICE_SHORT: Record<AdviceLevel, string> = {
 export type ActivityClass = "strenuous" | "prolonged_light" | "short_light" | "essential";
 
 const ACTIVITY_MAX_LEVEL: Record<ActivityClass, AdviceLevel> = {
-  strenuous: 0,       // running, sports, cycling hard, heavy lifting
-  prolonged_light: 1,  // walk > 30 min, long play
-  short_light: 2,      // short walk or errand, up to 30 min
-  essential: 4,        // school run, work commute, medical — always allowed
+  strenuous: 0, // running, sports, cycling hard, heavy lifting
+  prolonged_light: 1, // walk > 30 min, long play
+  short_light: 2, // short walk or errand, up to 30 min
+  essential: 4, // school run, work commute, medical — always allowed
 };
 
 /** Is the given activity allowed at this advice level? */
@@ -120,6 +124,8 @@ export const COMMUTE_GUIDANCE: Record<Category, string> = {
   satisfactory: "Walk or cycle if you like",
   moderate: "Choose shared or covered transport when you can; keep time outdoors short",
   poor: "Choose bus, metro or carpool over walking or cycling; keep time outdoors short; no mask credit for children",
-  very_poor: "Choose bus, metro or carpool over walking or cycling; keep time outdoors short; no mask credit for children",
-  severe: "Choose bus, metro or carpool over walking or cycling; keep time outdoors short; no mask credit for children",
+  very_poor:
+    "Choose bus, metro or carpool over walking or cycling; keep time outdoors short; no mask credit for children",
+  severe:
+    "Choose bus, metro or carpool over walking or cycling; keep time outdoors short; no mask credit for children",
 };

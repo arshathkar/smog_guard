@@ -1,6 +1,6 @@
 import { MEDICAL_REPLY, type GuardCheckResult } from "@/ai/guard/types";
 
-export const MEDICAL_PATTERNS = [
+const MEDICAL_PATTERNS = [
   /\bdo i have asthma\b/i,
   /\bis it asthma\b/i,
   /\bdiagnos(?:e|is)\b/i,

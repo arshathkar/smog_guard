@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useStore } from "@/domain/store";
 
+/** Apply theme, glass reduction, high-contrast, text-size, and reduced-motion preferences onto html dataset attributes. */
 export function PreferenceApplier() {
   const preferences = useStore((s) => s.preferences);
 

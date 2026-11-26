@@ -1,7 +1,8 @@
 export const todayCopy: Record<string, string> = {
   "today.title": "Today in {{place}}",
   "today.sampleTimestamp": "Nov 18, 10:00 IST",
-  "today.calib.status": "Calibrated with your reading ({{pm25}} µg/m³). Scale factor: {{scale}}x{{clamped}}.",
+  "today.calib.status":
+    "Calibrated with your reading ({{pm25}} µg/m³). Scale factor: {{scale}}x{{clamped}}.",
   "today.calib.clampedNote": " (clamped to limits)",
   "today.calib.reset": "Reset",
   "today.calib.editBtn": "Edit my reading",
@@ -9,7 +10,8 @@ export const todayCopy: Record<string, string> = {
   "today.calib.prompt": "Have your own monitor reading? Enter PM2.5 (µg/m³):",
   "today.calib.apply": "Apply",
   "today.calib.cancel": "Cancel",
-  "today.calib.hint": "Computes scale factor against model value ({{model}} µg/m³) clamped to 0.5–2.5x with 24-hr fade.",
+  "today.calib.hint":
+    "Computes scale factor against model value ({{model}} µg/m³) clamped to 0.5–2.5x with 24-hr fade.",
   "today.sparkline.title": "24-Hour PM2.5 Pattern",
   "today.sparkline.who": "WHO 2021 Guide: 15 µg/m³",
   "today.advisory.header": "Health advisory · MoHFW / NCDC",
@@ -18,7 +20,8 @@ export const todayCopy: Record<string, string> = {
   "today.air.line": "{{aqi}}, {{cat}}",
   "today.air.dominant": "Mostly fine dust (PM2.5)",
   "today.banner.general": "For everyone",
-  "today.banner.sensitive": "For children, older people and people with breathing or heart conditions",
+  "today.banner.sensitive":
+    "For children, older people and people with breathing or heart conditions",
   "today.unwell": "If you feel unwell, speak to a doctor.",
   "today.doFirst": "Do first",
   "today.rankedBy": "Ranked by impact & effort",
@@ -40,7 +43,8 @@ export const todayCopy: Record<string, string> = {
   "today.window.none": "No good time outside today. Here is what to do indoors.",
   "today.members.everyone": "Everyone (most protective advice)",
   "today.explain": "Explain my plan simply",
-  "today.explain.note": "Written with AI from the numbers above. The numbers come from the app, not the AI.",
+  "today.explain.note":
+    "Written with AI from the numbers above. The numbers come from the app, not the AI.",
   "today.chart.title": "Fine dust over the next 48 hours",
   "today.chart.table": "Show as table",
   "today.chart.who": "WHO 2021 guideline",

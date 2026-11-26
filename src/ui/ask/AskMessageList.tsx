@@ -9,6 +9,7 @@ interface AskMessageListProps {
   onApplyOp: (op: ProposedOp) => void;
 }
 
+/** Render conversation message history with verified evidence citation chips and loading indicator. */
 export function AskMessageList({ messages, loading, endRef, onApplyOp }: AskMessageListProps) {
   return (
     <div className="flex-1 p-4 overflow-y-auto space-y-3.5">
@@ -19,15 +20,17 @@ export function AskMessageList({ messages, loading, endRef, onApplyOp }: AskMess
               m.role === "user"
                 ? "btn-radiant rounded-br-none shadow-sm"
                 : m.isEmergency
-                ? "status-danger border border-[var(--danger-text)] rounded-bl-none font-medium"
-                : "glass-card text-[var(--ink)] rounded-bl-none border border-[var(--glass-border)] shadow-sm"
+                  ? "status-danger border border-[var(--danger-text)] rounded-bl-none font-medium"
+                  : "glass-card text-[var(--ink)] rounded-bl-none border border-[var(--glass-border)] shadow-sm"
             }`}
           >
             <p className="leading-relaxed whitespace-pre-wrap">{m.content}</p>
 
             {m.citations && m.citations.length > 0 && (
               <div className="mt-2.5 pt-1.5 border-t border-[var(--glass-border)] flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] uppercase font-bold text-[var(--muted)]">{t("ask.sources")}:</span>
+                <span className="text-[10px] uppercase font-bold text-[var(--muted)]">
+                  {t("ask.sources")}:
+                </span>
                 {m.citations.map((c) => (
                   <span
                     key={c}

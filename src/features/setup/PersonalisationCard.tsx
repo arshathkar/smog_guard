@@ -9,6 +9,7 @@ interface PersonalisationCardProps {
   fill: string;
 }
 
+/** Render household setup completeness bar using accessible SVG progress gauge. */
 export function PersonalisationCard({ label, pct, textCls, fill }: PersonalisationCardProps) {
   return (
     <GlassCard className="space-y-2">

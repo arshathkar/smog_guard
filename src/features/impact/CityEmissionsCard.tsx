@@ -9,13 +9,16 @@ interface CityEmissionsCardProps {
   woodBurn: BurningSaving;
 }
 
+/** Render weekly city-scale CO2e and PM2.5 emission reductions for metro, carpool, and no-burn switches. */
 export function CityEmissionsCard({ metro, carpool, woodBurn }: CityEmissionsCardProps) {
   return (
     <div className="space-y-4">
       <GlassCard className="space-y-2">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-base font-semibold text-[var(--ink)]">{t("impact.city.commuteTitle")}</h2>
+            <h2 className="text-base font-semibold text-[var(--ink)]">
+              {t("impact.city.commuteTitle")}
+            </h2>
             <p className="text-xs text-[var(--muted)]">{t("impact.city.commuteSub")}</p>
           </div>
           <ConfidenceChip level="high" />
@@ -44,7 +47,9 @@ export function CityEmissionsCard({ metro, carpool, woodBurn }: CityEmissionsCar
       <GlassCard className="space-y-2">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-base font-semibold text-[var(--ink)]">{t("impact.city.localTitle")}</h2>
+            <h2 className="text-base font-semibold text-[var(--ink)]">
+              {t("impact.city.localTitle")}
+            </h2>
             <p className="text-xs text-[var(--muted)]">{t("impact.city.localSub")}</p>
           </div>
           <ConfidenceChip level="medium" />

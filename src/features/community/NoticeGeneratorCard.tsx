@@ -9,6 +9,26 @@ interface NoticeGeneratorCardProps {
   onCopy: (text: string, key: string) => void;
 }
 
+function NoticePreview({ notice }: { notice: { title: string; body: string; whatsapp: string } }) {
+  return (
+    <div className="p-4 rounded-[var(--r-control)] bg-[var(--surface-solid)] border border-[var(--glass-border)] space-y-2 mt-2">
+      <h3 className="font-bold text-sm text-[var(--ink)]">{notice.title}</h3>
+      <pre className="text-xs text-[var(--ink)] font-sans whitespace-pre-wrap leading-relaxed">
+        {notice.body}
+      </pre>
+      <div className="pt-2 border-t border-[var(--glass-border)]">
+        <span className="text-[11px] font-semibold text-[var(--brand-strong)] block mb-1">
+          {t("community.notice.waLabel")}
+        </span>
+        <p className="text-xs text-[var(--muted)] italic bg-[var(--glass-2)] p-2 rounded">
+          {notice.whatsapp}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Render community notice drafting trigger and copy-to-clipboard notice/WhatsApp previews. */
 export function NoticeGeneratorCard({
   drafting,
   notice,
@@ -22,7 +42,6 @@ export function NoticeGeneratorCard({
         <h2 className="text-base font-bold text-[var(--ink)]">{t("community.notice.title")}</h2>
         <span className="text-xs text-[var(--muted)]">{t("community.notice.subtitle")}</span>
       </div>
-
       <div className="flex flex-wrap gap-2">
         <button
           onClick={onDraft}
@@ -31,14 +50,15 @@ export function NoticeGeneratorCard({
         >
           {drafting ? t("community.notice.drafting") : t("community.notice.draft")}
         </button>
-
         {notice && (
           <>
             <button
               onClick={() => onCopy(notice.body, "notice")}
               className="px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--glass-border)] text-[var(--ink)] hover:bg-[var(--glass-2)] min-h-[36px]"
             >
-              {copiedKey === "notice" ? t("community.notice.copied") : t("community.notice.copyBody")}
+              {copiedKey === "notice"
+                ? t("community.notice.copied")
+                : t("community.notice.copyBody")}
             </button>
             <button
               onClick={() => onCopy(notice.whatsapp, "wa")}
@@ -55,19 +75,7 @@ export function NoticeGeneratorCard({
           </>
         )}
       </div>
-
-      {notice && (
-        <div className="p-4 rounded-[var(--r-control)] bg-[var(--surface-solid)] border border-[var(--glass-border)] space-y-2 mt-2">
-          <h3 className="font-bold text-sm text-[var(--ink)]">{notice.title}</h3>
-          <pre className="text-xs text-[var(--ink)] font-sans whitespace-pre-wrap leading-relaxed">{notice.body}</pre>
-          <div className="pt-2 border-t border-[var(--glass-border)]">
-            <span className="text-[11px] font-semibold text-[var(--brand-strong)] block mb-1">
-              {t("community.notice.waLabel")}
-            </span>
-            <p className="text-xs text-[var(--muted)] italic bg-[var(--glass-2)] p-2 rounded">{notice.whatsapp}</p>
-          </div>
-        </div>
-      )}
+      {notice && <NoticePreview notice={notice} />}
     </GlassCard>
   );
 }

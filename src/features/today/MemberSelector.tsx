@@ -7,6 +7,7 @@ interface MemberSelectorProps {
   onSelect: (idx: number) => void;
 }
 
+/** Render pill bar filtering Today's advisory and ranked actions by household member. */
 export function MemberSelector({ members, selectedIdx, onSelect }: MemberSelectorProps) {
   const options = [
     { label: t("today.members.everyone"), idx: 0 },
@@ -21,7 +22,11 @@ export function MemberSelector({ members, selectedIdx, onSelect }: MemberSelecto
       <label className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)] block">
         {t("today.member.label")}
       </label>
-      <div className="flex gap-2 overflow-x-auto pb-1" role="radiogroup" aria-label={t("a11y.member.filter")}>
+      <div
+        className="flex gap-2 overflow-x-auto pb-1"
+        role="radiogroup"
+        aria-label={t("a11y.member.filter")}
+      >
         {options.map((btn) => (
           <button
             key={btn.idx}

@@ -2,11 +2,14 @@ export const settingsCopy: Record<string, string> = {
   "settings.title": "Settings",
   "settings.undo": "Undo last edit",
   "settings.ai": "Allow AI help",
-  "settings.ai.help": "When on, a city name, age groups, your question and computed facts are sent to our server and a model provider.",
-  "settings.ai.helpFull": "When enabled, non-sensitive context (city name, age groups, computed facts) can query Google Gemini. Never your medical conditions or identity.",
+  "settings.ai.help":
+    "When on, a city name, age groups, your question and computed facts are sent to our server and a model provider.",
+  "settings.ai.helpFull":
+    "When enabled, non-sensitive context (city name, age groups, computed facts) can query Google Gemini. Never your medical conditions or identity.",
   "settings.ai.keyLabel": "Google AI Studio (Gemini) API Key (Optional)",
   "settings.ai.fallbackBadge": "Deterministic Evidence Fallback always active",
-  "settings.ai.keyDesc": "To use live Gemini 2.5 Flash for natural conversation, provide your personal API key. If omitted or rate-limited, SmogGuard operates seamlessly in verified offline scientific evidence mode.",
+  "settings.ai.keyDesc":
+    "To use live Gemini 2.5 Flash for natural conversation, provide your personal API key. If omitted or rate-limited, SmogGuard operates seamlessly in verified offline scientific evidence mode.",
   "settings.ai.keyPlaceholder": "AIzaSy...",
   "settings.ai.saveKey": "Save",
   "settings.ai.testKey": "Test",
@@ -22,14 +25,17 @@ export const settingsCopy: Record<string, string> = {
   "settings.motion.title": "Reduced motion",
   "settings.motion.desc": "Turns off background pulse and smooth transitions",
   "settings.sample.title": "Sample severe-smog day",
-  "settings.sample.desc": "When enabled, shows the frozen 72-hour severe smog dataset from Delhi (frozen at Nov 18, 2026 10:00 IST).",
+  "settings.sample.desc":
+    "When enabled, shows the frozen 72-hour severe smog dataset from Delhi (frozen at Nov 18, 2026 10:00 IST).",
   "settings.export": "Export my data",
   "settings.import": "Import data",
   "settings.rerunSetup": "Re-run Setup Wizard",
   "settings.delete": "Delete everything on this device",
-  "settings.delete.confirm": "This removes your household, ledger and settings from this device. It cannot be undone.",
+  "settings.delete.confirm":
+    "This removes your household, ledger and settings from this device. It cannot be undone.",
   "settings.deleteModal.title": "Delete all data on this device?",
-  "settings.deleteModal.desc": "This will permanently clear your household members, room tightness, purifier calculations, weekly impact ledger, and personal settings from this browser. This action cannot be reversed.",
+  "settings.deleteModal.desc":
+    "This will permanently clear your household members, room tightness, purifier calculations, weekly impact ledger, and personal settings from this browser. This action cannot be reversed.",
   "settings.deleteModal.cancel": "Cancel",
   "settings.deleteModal.confirm": "Yes, delete everything",
   "privacy.title": "Your data",

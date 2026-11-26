@@ -15,9 +15,11 @@ export const askCopy: Record<string, string> = {
   "ask.preview.reject": "Reject",
   "ask.applied": "Change applied.",
   "ask.undo": "Undo",
-  "ask.scope": "I can help with air quality, indoor air, daily routines and cleaner alternatives. For anything else, please ask an expert.",
+  "ask.scope":
+    "I can help with air quality, indoor air, daily routines and cleaner alternatives. For anything else, please ask an expert.",
   "ask.medical": "I can't give medical advice. Please ask a doctor.",
-  "ask.urgent": "This may be urgent. Please call your local emergency number or go to the nearest hospital now.",
+  "ask.urgent":
+    "This may be urgent. Please call your local emergency number or go to the nearest hospital now.",
   "ask.unavailable": "I can't use AI right now. Here are the most relevant cards.",
   "ask.report": "Report a problem with this answer",
   "error.place.none": "We could not find that place. Try a nearby city.",
@@ -29,9 +31,12 @@ export const askCopy: Record<string, string> = {
   "empty.household": "No household saved yet. Try the sample day or set up your home.",
   "empty.ledger": "Nothing in your week yet. Add an action from Today or Switch.",
   "empty.window": "No good time outside today. See the indoor options.",
-  "a11y.chart.hourly": "Line chart: fine dust over the next 48 hours, with the WHO guideline. A table follows.",
-  "a11y.chart.dose": "Bar chart: how much dust each person breathes in, before and after the plan. A table follows.",
-  "a11y.chart.indoor": "Line chart: estimated fine dust inside the room under three habits, with a range band. A table follows.",
+  "a11y.chart.hourly":
+    "Line chart: fine dust over the next 48 hours, with the WHO guideline. A table follows.",
+  "a11y.chart.dose":
+    "Bar chart: how much dust each person breathes in, before and after the plan. A table follows.",
+  "a11y.chart.indoor":
+    "Line chart: estimated fine dust inside the room under three habits, with a range band. A table follows.",
   "a11y.member.filter": "Choose whose advice to show",
   "a11y.cat.chip": "Air category: {{cat}}",
   "a11y.theme.toggle": "Switch theme",

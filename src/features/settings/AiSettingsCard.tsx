@@ -12,6 +12,33 @@ interface AiSettingsCardProps {
   onTestKey: () => void;
 }
 
+function AiEnableHeader({ aiEnabled, onToggleAi }: { aiEnabled: boolean; onToggleAi: () => void }) {
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <div>
+        <h2 className="text-base font-semibold text-[var(--ink)]">{t("settings.ai")}</h2>
+        <p className="text-xs text-[var(--muted)]">{t("settings.ai.helpFull")}</p>
+      </div>
+      <button
+        onClick={onToggleAi}
+        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors min-h-[36px] ${
+          aiEnabled ? "bg-[var(--brand)]" : "bg-[var(--glass-border)]"
+        }`}
+        role="switch"
+        aria-checked={aiEnabled}
+        aria-label={t("settings.ai")}
+      >
+        <span
+          className={`inline-block h-4 w-4 rounded-full bg-white transition-transform ${
+            aiEnabled ? "translate-x-6" : "translate-x-1"
+          }`}
+        />
+      </button>
+    </div>
+  );
+}
+
+/** Render AI assistant enable switch and optional local Gemini API key tester. */
 export function AiSettingsCard({
   aiEnabled,
   geminiKey,
@@ -24,27 +51,7 @@ export function AiSettingsCard({
 }: AiSettingsCardProps) {
   return (
     <GlassCard className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h2 className="text-base font-semibold text-[var(--ink)]">{t("settings.ai")}</h2>
-          <p className="text-xs text-[var(--muted)]">{t("settings.ai.helpFull")}</p>
-        </div>
-        <button
-          onClick={onToggleAi}
-          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors min-h-[36px] ${
-            aiEnabled ? "bg-[var(--brand)]" : "bg-[var(--glass-border)]"
-          }`}
-          role="switch"
-          aria-checked={aiEnabled}
-          aria-label={t("settings.ai")}
-        >
-          <span
-            className={`inline-block h-4 w-4 rounded-full bg-white transition-transform ${
-              aiEnabled ? "translate-x-6" : "translate-x-1"
-            }`}
-          />
-        </button>
-      </div>
+      <AiEnableHeader aiEnabled={aiEnabled} onToggleAi={onToggleAi} />
 
       <div className="pt-3 border-t border-[var(--glass-border)] space-y-2">
         <div className="flex items-center justify-between flex-wrap gap-1">
@@ -80,7 +87,9 @@ export function AiSettingsCard({
           </button>
         </div>
         {testStatus && (
-          <div className={`text-xs p-2 rounded-lg font-medium ${testStatus.ok ? "status-success" : "status-danger"}`}>
+          <div
+            className={`text-xs p-2 rounded-lg font-medium ${testStatus.ok ? "status-success" : "status-danger"}`}
+          >
             {testStatus.msg}
           </div>
         )}

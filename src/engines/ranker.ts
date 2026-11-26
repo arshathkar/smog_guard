@@ -5,7 +5,7 @@
 
 // ─── Types ──────────────────────────────────────────────────────────
 
-export type Confidence = "high" | "medium" | "low";
+type Confidence = "high" | "medium" | "low";
 
 export interface RankInput {
   actionId: string;
@@ -43,14 +43,14 @@ export interface RankedAction {
 
 const W_E = 0.55;
 const W_C = 0.25;
-const W_F = 0.20;
+const W_F = 0.2;
 
 /** Exposure change that scores 1.0 */
 const E_NORM = 25; // percent
 
 /** Climate/burning amounts that score 1.0 */
-const C_NORM_CO2 = 10;    // kg CO₂e per week
-const C_NORM_PM25 = 200;  // g PM2.5 per week
+const C_NORM_CO2 = 10; // kg CO₂e per week
+const C_NORM_PM25 = 200; // g PM2.5 per week
 
 /** Confidence multipliers */
 const CONF_WEIGHT: Record<Confidence, number> = {
@@ -114,78 +114,85 @@ export function roundScore(score: number): number {
   return Math.round(score * 10000) / 10000;
 }
 
+const TODAY_ACTION_TEMPLATES: readonly (Omit<RankInput, "sensitiveMemberAffected"> & {
+  sensitiveBoost: boolean;
+})[] = [
+  {
+    actionId: "indoor.seal_and_filter",
+    exposureChangePercent: 40,
+    sensitiveBoost: true,
+    kgCo2ePerWeek: 0,
+    gPm25PerWeek: 0,
+    effort: 0.25,
+    cost: 0,
+    confidence: "medium",
+  },
+  {
+    actionId: "routine.n95_commute",
+    exposureChangePercent: 30,
+    sensitiveBoost: false,
+    kgCo2ePerWeek: 0,
+    gPm25PerWeek: 0,
+    effort: 0.25,
+    cost: 0.25,
+    confidence: "low",
+  },
+  {
+    actionId: "routine.play_indoors",
+    exposureChangePercent: 15,
+    sensitiveBoost: true,
+    kgCo2ePerWeek: 0,
+    gPm25PerWeek: 0,
+    effort: 0.25,
+    cost: 0,
+    confidence: "medium",
+  },
+  {
+    actionId: "routine.walk_indoors",
+    exposureChangePercent: 12,
+    sensitiveBoost: true,
+    kgCo2ePerWeek: 0,
+    gPm25PerWeek: 0,
+    effort: 0.5,
+    cost: 0,
+    confidence: "medium",
+  },
+  {
+    actionId: "community.stop_wood_burning",
+    exposureChangePercent: 0,
+    sensitiveBoost: false,
+    kgCo2ePerWeek: 0,
+    gPm25PerWeek: 150,
+    effort: 0.5,
+    cost: 0.25,
+    confidence: "medium",
+  },
+  {
+    actionId: "alt.metro_3_days",
+    exposureChangePercent: 0,
+    sensitiveBoost: false,
+    kgCo2ePerWeek: 8.6,
+    gPm25PerWeek: 0,
+    effort: 0.5,
+    cost: 0.25,
+    confidence: "high",
+  },
+  {
+    actionId: "indoor.windows_closed_only",
+    exposureChangePercent: 6,
+    sensitiveBoost: true,
+    kgCo2ePerWeek: 0,
+    gPm25PerWeek: 0,
+    effort: 0.25,
+    cost: 0,
+    confidence: "medium",
+  },
+];
+
 /** Build the standard candidate action inputs evaluated on Today's plan. */
 export function buildTodayRankInputs(isMemberSensitive: boolean): RankInput[] {
-  return [
-    {
-      actionId: "indoor.seal_and_filter",
-      exposureChangePercent: 40,
-      sensitiveMemberAffected: isMemberSensitive,
-      kgCo2ePerWeek: 0,
-      gPm25PerWeek: 0,
-      effort: 0.25,
-      cost: 0,
-      confidence: "medium",
-    },
-    {
-      actionId: "routine.n95_commute",
-      exposureChangePercent: 30,
-      sensitiveMemberAffected: false,
-      kgCo2ePerWeek: 0,
-      gPm25PerWeek: 0,
-      effort: 0.25,
-      cost: 0.25,
-      confidence: "low",
-    },
-    {
-      actionId: "routine.play_indoors",
-      exposureChangePercent: 15,
-      sensitiveMemberAffected: isMemberSensitive,
-      kgCo2ePerWeek: 0,
-      gPm25PerWeek: 0,
-      effort: 0.25,
-      cost: 0,
-      confidence: "medium",
-    },
-    {
-      actionId: "routine.walk_indoors",
-      exposureChangePercent: 12,
-      sensitiveMemberAffected: isMemberSensitive,
-      kgCo2ePerWeek: 0,
-      gPm25PerWeek: 0,
-      effort: 0.5,
-      cost: 0,
-      confidence: "medium",
-    },
-    {
-      actionId: "community.stop_wood_burning",
-      exposureChangePercent: 0,
-      sensitiveMemberAffected: false,
-      kgCo2ePerWeek: 0,
-      gPm25PerWeek: 150,
-      effort: 0.5,
-      cost: 0.25,
-      confidence: "medium",
-    },
-    {
-      actionId: "alt.metro_3_days",
-      exposureChangePercent: 0,
-      sensitiveMemberAffected: false,
-      kgCo2ePerWeek: 8.6,
-      gPm25PerWeek: 0,
-      effort: 0.5,
-      cost: 0.25,
-      confidence: "high",
-    },
-    {
-      actionId: "indoor.windows_closed_only",
-      exposureChangePercent: 6,
-      sensitiveMemberAffected: isMemberSensitive,
-      kgCo2ePerWeek: 0,
-      gPm25PerWeek: 0,
-      effort: 0.25,
-      cost: 0,
-      confidence: "medium",
-    },
-  ];
+  return TODAY_ACTION_TEMPLATES.map(({ sensitiveBoost, ...rest }) => ({
+    ...rest,
+    sensitiveMemberAffected: sensitiveBoost ? isMemberSensitive : false,
+  }));
 }

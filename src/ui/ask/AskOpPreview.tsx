@@ -19,6 +19,7 @@ function describeOp(op: ProposedOp): string {
   return op.op;
 }
 
+/** Render interactive preview buttons to apply AI-proposed store actions one tap at a time. */
 export function AskOpPreview({ ops, onApply }: AskOpPreviewProps) {
   if (ops.length === 0) return null;
 
@@ -28,7 +29,10 @@ export function AskOpPreview({ ops, onApply }: AskOpPreviewProps) {
         {t("ask.preview.title")}
       </span>
       {ops.map((op, opIdx) => (
-        <div key={`${op.op}-${opIdx}`} className="flex items-center justify-between text-xs p-1.5 rounded bg-[var(--glass-2)] gap-2">
+        <div
+          key={`${op.op}-${opIdx}`}
+          className="flex items-center justify-between text-xs p-1.5 rounded bg-[var(--glass-2)] gap-2"
+        >
           <span className="font-mono font-semibold truncate">{describeOp(op)}</span>
           <button
             onClick={() => onApply(op)}

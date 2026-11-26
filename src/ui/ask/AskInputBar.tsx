@@ -12,6 +12,7 @@ const SUGGESTIONS = [
   "Can kids play outside?",
 ];
 
+/** Render quick suggestion chips and query submission bar for SmogGuard Assistant. */
 export function AskInputBar({ query, loading, onQueryChange, onSubmit }: AskInputBarProps) {
   return (
     <>
@@ -28,7 +29,10 @@ export function AskInputBar({ query, loading, onQueryChange, onSubmit }: AskInpu
         ))}
       </div>
 
-      <form onSubmit={onSubmit} className="p-3 border-t border-[var(--glass-border)] flex gap-2 bg-[var(--surface-solid)]">
+      <form
+        onSubmit={onSubmit}
+        className="p-3 border-t border-[var(--glass-border)] flex gap-2 bg-[var(--surface-solid)]"
+      >
         <input
           type="text"
           autoFocus

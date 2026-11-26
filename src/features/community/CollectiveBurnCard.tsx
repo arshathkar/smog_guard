@@ -12,6 +12,7 @@ interface CollectiveBurnCardProps {
   onMaterialChange: (val: BurnMaterial) => void;
 }
 
+/** Render interactive collective open-burning savings calculator across household count and fuel type. */
 export function CollectiveBurnCard({
   households,
   burnMaterial,
@@ -42,7 +43,9 @@ export function CollectiveBurnCard({
           />
         </div>
         <div>
-          <label className="text-[var(--muted)] block mb-1">{t("community.burn.materialLabel")}</label>
+          <label className="text-[var(--muted)] block mb-1">
+            {t("community.burn.materialLabel")}
+          </label>
           <select
             value={burnMaterial}
             onChange={(e) => onMaterialChange(e.target.value as BurnMaterial)}
@@ -63,7 +66,10 @@ export function CollectiveBurnCard({
           {t("community.burn.avoids", { central: burning.central.toLocaleString() })}
         </p>
         <p className="text-xs text-[var(--muted)]">
-          {t("community.burn.range", { low: burning.low.toLocaleString(), high: burning.high.toLocaleString() })}
+          {t("community.burn.range", {
+            low: burning.low.toLocaleString(),
+            high: burning.high.toLocaleString(),
+          })}
         </p>
       </div>
     </GlassCard>

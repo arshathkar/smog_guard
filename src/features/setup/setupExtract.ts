@@ -1,4 +1,10 @@
-import { AgeBandSchema, TightnessSchema, type Member, type Place, type Room } from "@/domain/schema";
+import {
+  AgeBandSchema,
+  TightnessSchema,
+  type Member,
+  type Place,
+  type Room,
+} from "@/domain/schema";
 import { createId } from "@/domain/store";
 
 export interface ExtractedOp {
@@ -36,7 +42,12 @@ export function applySetupOpsToState(
             id: createId("m-ai"),
             name: `Member (${parsedBand.data})`,
             ageBand: parsedBand.data,
-            sensitive: { breathing: !!op.sensitive, heart: false, pregnancy: false, extraCare: false },
+            sensitive: {
+              breathing: !!op.sensitive,
+              heart: false,
+              pregnancy: false,
+              extraCare: false,
+            },
             blocks: [],
           },
         ];

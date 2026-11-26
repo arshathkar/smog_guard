@@ -16,7 +16,8 @@ export const homeCopy: Record<string, string> = {
   "home.airing.must": "Only if you must",
   "home.airing.compare": "Outdoor {{out}} µg/m³ against indoor {{in}} µg/m³.",
   "home.model.title": "Estimated fine dust inside {{room}}",
-  "home.model.help": "Three estimates: your windows as you use them, windows closed, and windows closed with the purifier. The shaded band is the range for different homes.",
+  "home.model.help":
+    "Three estimates: your windows as you use them, windows closed, and windows closed with the purifier. The shaded band is the range for different homes.",
   "home.model.assumptions": "What we assumed",
   "purifier.tier.too_small": "Too small for this room",
   "purifier.tier.partial": "Helps, but small for this room",
@@ -28,11 +29,15 @@ export const homeCopy: Record<string, string> = {
   "purifier.filters": "Clean or replace the filters as the maker says.",
   "purifier.ozone": "Avoid purifiers that make ozone. They add pollution indoors.",
   "vent.recommended": "A short airing is fine between {{window}}.",
-  "vent.onlyIfMust": "Open windows only if you must, around {{hour}}. Keep the purifier running and other windows closed.",
+  "vent.onlyIfMust":
+    "Open windows only if you must, around {{hour}}. Keep the purifier running and other windows closed.",
   "diy.title": "A box-fan filter",
-  "diy.caution": "Results vary with the fan and the filters. Use a newer fan with a safety fuse. Do not leave it running unattended. Keep it clear of walls, curtains and furniture.",
+  "diy.caution":
+    "Results vary with the fan and the filters. Use a newer fan with a safety fuse. Do not leave it running unattended. Keep it clear of walls, curtains and furniture.",
   "sources.title": "Smoke inside the home",
-  "sources.help": "Avoid incense sticks and mosquito coils in closed rooms. Do not burn wood, coal or dung indoors.",
-  "mask.note": "A well-fitted N95 can help on short trips outside. Paper masks, scarves and cloth do not.",
+  "sources.help":
+    "Avoid incense sticks and mosquito coils in closed rooms. Do not burn wood, coal or dung indoors.",
+  "mask.note":
+    "A well-fitted N95 can help on short trips outside. Paper masks, scarves and cloth do not.",
   "mask.child": "We do not count a mask for children. A good fit is hard to get.",
 };

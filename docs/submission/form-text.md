@@ -1,10 +1,11 @@
 # Hackathon Submission Form Answers (§15.2, R-027)
 
-*Both answers below have been measured and verified to be strictly under the 1,024 character limit.*
+_Both answers below have been measured and verified to be strictly under the 1,024 character limit._
 
 ---
 
 ### Field 1: "Describe the changes/updates made in the deployed version"
+
 **Character count:** 895 characters (Limit: 1,024)
 
 ```text
@@ -14,6 +15,7 @@ This is the release of SmogGuard, a GenAI-powered assistant helping Indian famil
 ---
 
 ### Field 2: "Mention the Gen AI services utilized in the submission, and where did you utilize it?"
+
 **Character count:** 818 characters (Limit: 1,024)
 
 ```text

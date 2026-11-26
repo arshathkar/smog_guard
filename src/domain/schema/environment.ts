@@ -8,11 +8,10 @@ export const PlaceSchema = z.object({
 });
 export type Place = z.infer<typeof PlaceSchema>;
 
-export const AirHourSchema = z.object({
+const AirHourSchema = z.object({
   pm25: z.number().nullable(),
   pm10: z.number().nullable(),
 });
-export type AirHour = z.infer<typeof AirHourSchema>;
 
 export const AirSeriesSchema = z.object({
   hours: z.array(AirHourSchema),

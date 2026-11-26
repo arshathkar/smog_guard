@@ -22,7 +22,7 @@ export interface DoseConfig {
   fitChecked?: boolean;
 }
 
-export interface DoseBlock {
+interface DoseBlock {
   start: number;
   end: number;
   place: string;
@@ -41,7 +41,10 @@ export interface DoseResult {
 
 /** Only adults 21+ get mask credit (FC-MASK-MINAGE) */
 const MASK_ELIGIBLE_BANDS: ReadonlySet<AgeBand> = new Set([
-  "adult_21_40", "adult_41_60", "senior_61_80", "senior_81_plus",
+  "adult_21_40",
+  "adult_41_60",
+  "senior_61_80",
+  "senior_81_plus",
 ]);
 
 function canUseMask(band: AgeBand): boolean {
@@ -55,60 +58,57 @@ function isOutdoorOpenBlock(block: Block): boolean {
 
 // ─── Engine ─────────────────────────────────────────────────────────
 
-/**
- * Compute inhaled-dose proxy for a member over one day.
- * Iterates over each block, then over each hour (or fraction) within it.
- */
-export function computeDose(
+function canApplyMask(member: Member, block: Block, config: DoseConfig): boolean {
+  return (
+    Boolean(config.hasRespirator) &&
+    Boolean(config.fitChecked) &&
+    canUseMask(member.ageBand) &&
+    isOutdoorOpenBlock(block)
+  );
+}
+
+function getHourConcentration(
   member: Member,
-  blocks: Block[],
+  block: Block,
+  hour: number,
   config: DoseConfig,
-): DoseResult {
-  const nonHomeRatio = config.nonHomeRatio ?? 0.55;
-  const maskEffect = config.maskEffect ?? 0;
-  const hasResp = config.hasRespirator ?? false;
-  const fitOk = config.fitChecked ?? false;
-  const doseBlocks: DoseBlock[] = [];
+): number {
+  if (block.place === "home") return config.indoorPM25[hour] ?? 0;
+  const outdoor = config.outdoorPM25[hour] ?? 0;
+  if (block.place !== "outdoors") return outdoor * (config.nonHomeRatio ?? 0.55);
+  if (!canApplyMask(member, block, config)) return outdoor;
+  return outdoor * (1 - (config.maskEffect ?? 0));
+}
 
-  for (const block of blocks) {
-    if (block.end <= block.start) continue;
+function integrateBlockDose(member: Member, block: Block, config: DoseConfig): number {
+  const rate = INHALATION_RATES[member.ageBand][block.activity];
+  let dose = 0;
+  let t = block.start;
 
-    const rate = INHALATION_RATES[member.ageBand][block.activity];
-    let blockDose = 0;
+  while (t < block.end) {
+    const hour = Math.floor(t);
+    const nextBoundary = Math.min(block.end, hour + 1);
+    const fraction = nextBoundary - t;
+    dose += getHourConcentration(member, block, hour, config) * rate * fraction;
+    t = nextBoundary;
+  }
+  return Math.round(dose);
+}
 
-    // Walk through each hour (or fraction) in the block
-    let t = block.start;
-    while (t < block.end) {
-      const hour = Math.floor(t);
-      const nextBoundary = Math.min(block.end, hour + 1);
-      const fraction = nextBoundary - t;
-
-      let concentration: number;
-      if (block.place === "outdoors") {
-        concentration = config.outdoorPM25[hour] ?? 0;
-        // Apply mask for eligible adults on outdoor blocks
-        if (hasResp && fitOk && canUseMask(member.ageBand) && isOutdoorOpenBlock(block)) {
-          concentration *= 1 - maskEffect;
-        }
-      } else if (block.place === "home") {
-        concentration = config.indoorPM25[hour] ?? 0;
-      } else {
-        // school_work: use non-home ratio × outdoor
-        concentration = (config.outdoorPM25[hour] ?? 0) * nonHomeRatio;
-      }
-
-      blockDose += concentration * rate * fraction;
-      t = nextBoundary;
-    }
-
-    doseBlocks.push({
+/**
+ * Compute inhaled-dose proxy for a household member across all daily routine blocks.
+ * Units: PM2.5 in µg/m³, inhalation in m³/hr, output in µg/day.
+ */
+export function computeDose(member: Member, blocks: Block[], config: DoseConfig): DoseResult {
+  const doseBlocks: DoseBlock[] = blocks
+    .filter((block) => block.end > block.start)
+    .map((block) => ({
       start: block.start,
       end: block.end,
       place: block.place,
       activity: block.activity,
-      dose: Math.round(blockDose),
-    });
-  }
+      dose: integrateBlockDose(member, block, config),
+    }));
 
   return {
     totalDose: doseBlocks.reduce((sum, b) => sum + b.dose, 0),
@@ -175,7 +175,15 @@ export interface DoseComparisonResult {
  * indoor interventions and optional respirator fit.
  */
 export function compareMemberDose(input: DoseComparisonInput): DoseComparisonResult {
-  const { member, blocks, outdoorPM25, indoorBeforeCentral, indoorAfterSets, hasRespirator, fitChecked } = input;
+  const {
+    member,
+    blocks,
+    outdoorPM25,
+    indoorBeforeCentral,
+    indoorAfterSets,
+    hasRespirator,
+    fitChecked,
+  } = input;
   const doseBefore = computeDose(member, blocks, {
     outdoorPM25,
     indoorPM25: indoorBeforeCentral,

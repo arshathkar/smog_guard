@@ -1,6 +1,7 @@
 import { GlassCard } from "@/ui/Glass";
 import { t } from "@/copy/en";
 
+/** Render important guidance disclaimer and model uncertainty scope on the About screen. */
 export function LimitsCard() {
   return (
     <GlassCard className="space-y-2 border-l-4 border-l-[var(--brand)]">

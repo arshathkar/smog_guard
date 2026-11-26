@@ -8,6 +8,7 @@ interface AdvisoryCardProps {
   sensitive: string;
 }
 
+/** Render MoHFW/NCDC general and sensitive-group health advisory banner for the active NAQI band. */
 export function AdvisoryCard({ category, general, sensitive }: AdvisoryCardProps) {
   return (
     <GlassCard className={`space-y-2 border-l-4 border-aqi-${category}`}>

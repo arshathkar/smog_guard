@@ -31,10 +31,18 @@ function subIndex(c: number, edges: readonly number[]): number {
   return 500; // above last edge
 }
 
+/**
+ * Convert 24-hour PM2.5 concentration (µg/m³) into continuous CPCB NAQI sub-index (0–500).
+ * Edge cases: returns 0 for values <= 0; saturates at 500 above 380 µg/m³.
+ */
 export function subIndexPM25(c: number): number {
   return subIndex(c, PM25_C);
 }
 
+/**
+ * Convert 24-hour PM10 concentration (µg/m³) into continuous CPCB NAQI sub-index (0–500).
+ * Edge cases: returns 0 for values <= 0; saturates at 500 above 510 µg/m³.
+ */
 export function subIndexPM10(c: number): number {
   return subIndex(c, PM10_C);
 }
@@ -75,7 +83,10 @@ export interface AqiResult {
   whoMultiple: number;
 }
 
-/** Compute AQI from 24-hour means of PM2.5 and PM10 */
+/**
+ * Compute PM-based CPCB AQI estimate from 24-hour means of PM2.5 and PM10 (in µg/m³).
+ * Edge cases: ties in sub-index go to PM2.5; WHO 2021 multiple divides meanPM25 by 15 µg/m³.
+ */
 export function computeAqi(meanPM25: number, meanPM10: number): AqiResult {
   const s25 = subIndexPM25(meanPM25);
   const s10 = subIndexPM10(meanPM10);
@@ -91,7 +102,10 @@ export function computeAqi(meanPM25: number, meanPM10: number): AqiResult {
   };
 }
 
-/** Hourly level from a single-hour PM2.5 concentration */
+/**
+ * Convert a single-hour PM2.5 concentration (µg/m³) to an indicative NAQI level and category.
+ * Edge cases: clamps <= 0 to Good (0) and > 380 to Severe (500).
+ */
 export function hourlyLevel(pm25: number): { index: number; rawIndex: number; category: Category } {
   const raw = subIndexPM25(pm25);
   return { index: roundHalfUp(raw), rawIndex: raw, category: categoryFromRaw(raw) };
@@ -104,8 +118,9 @@ export function hourlyLevel(pm25: number): { index: number; rawIndex: number; ca
 export function mean24(values: (number | null)[], currentHourIndex: number): number | null {
   const hours: number[] = [];
   for (let i = currentHourIndex - 23; i <= currentHourIndex; i++) {
-    if (i >= 0 && i < values.length && values[i] != null) {
-      hours.push(values[i]!);
+    const val = i >= 0 && i < values.length ? values[i] : null;
+    if (val !== null && val !== undefined) {
+      hours.push(val);
     }
   }
   if (hours.length < 16) return null;
@@ -121,10 +136,7 @@ export function dayMean(dayValues: (number | null)[]): number | null {
 
 // ─── UI metadata ────────────────────────────────────────────────────
 
-export const CATEGORY_INFO: Record<
-  Category,
-  { label: string; indexRange: [number, number] }
-> = {
+export const CATEGORY_INFO: Record<Category, { label: string; indexRange: [number, number] }> = {
   good: { label: "Good", indexRange: [0, 50] },
   satisfactory: { label: "Satisfactory", indexRange: [51, 100] },
   moderate: { label: "Moderate", indexRange: [101, 200] },

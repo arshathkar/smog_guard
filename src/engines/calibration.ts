@@ -15,10 +15,8 @@ function clamp(val: number, min: number, max: number): number {
 }
 
 /**
- * Calibrate an hourly PM2.5 series given a user reading at hour `nowIdx`.
- * @param modelPM25 Array of hourly PM2.5 values
- * @param nowIdx Index corresponding to current hour
- * @param userReading User's entered PM2.5 reading (µg/m³)
+ * Calibrate an hourly PM2.5 series (µg/m³) using a reference reading at index `nowIdx`.
+ * Units: PM2.5 in µg/m³. Edge cases: returns identity scale 1 when model value <= 0; clamps scale to [0.5, 2.5].
  */
 export function calibratePM25(
   modelPM25: number[],

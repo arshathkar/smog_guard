@@ -8,7 +8,16 @@ const tabs = [
     label: "Today",
     href: "/today",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <circle cx="12" cy="12" r="10" />
         <path d="M12 6v6l4 2" />
       </svg>
@@ -18,7 +27,16 @@ const tabs = [
     label: "Home",
     href: "/home",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
         <polyline points="9,22 9,12 15,12 15,22" />
       </svg>
@@ -28,7 +46,16 @@ const tabs = [
     label: "Switch",
     href: "/switch",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <polyline points="17,1 21,5 17,9" />
         <path d="M3 11V9a4 4 0 014-4h14" />
         <polyline points="7,23 3,19 7,15" />
@@ -40,7 +67,16 @@ const tabs = [
     label: "Community",
     href: "/community",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
         <circle cx="9" cy="7" r="4" />
         <path d="M23 21v-2a4 4 0 00-3-3.87" />
@@ -52,7 +88,16 @@ const tabs = [
     label: "Impact",
     href: "/impact",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <line x1="18" y1="20" x2="18" y2="10" />
         <line x1="12" y1="20" x2="12" y2="4" />
         <line x1="6" y1="20" x2="6" y2="14" />
@@ -61,6 +106,7 @@ const tabs = [
   },
 ];
 
+/** Persistent 5-tab bottom navigation bar linking Today, Home, Switch, Community, and Impact screens. */
 export function BottomNav() {
   const pathname = usePathname();
 
@@ -87,9 +133,7 @@ export function BottomNav() {
             >
               {tab.icon}
               <span className="text-[11px] leading-tight">{tab.label}</span>
-              {isActive && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand)] mt-0.5" />
-              )}
+              {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand)] mt-0.5" />}
             </Link>
           );
         })}

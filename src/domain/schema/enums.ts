@@ -15,13 +15,11 @@ export const AGE_BANDS = [
 export const AgeBandSchema = z.enum(AGE_BANDS);
 export type AgeBand = z.infer<typeof AgeBandSchema>;
 
-export const ACTIVITY_LEVELS = ["sleep", "sedentary", "light", "moderate", "high"] as const;
+const ACTIVITY_LEVELS = ["sleep", "sedentary", "light", "moderate", "high"] as const;
 export const ActivityLevelSchema = z.enum(ACTIVITY_LEVELS);
 export type ActivityLevel = z.infer<typeof ActivityLevelSchema>;
 
-export const CATEGORIES = ["good", "satisfactory", "moderate", "poor", "very_poor", "severe"] as const;
-export const CategorySchema = z.enum(CATEGORIES);
-export type Category = z.infer<typeof CategorySchema>;
+export type Category = "good" | "satisfactory" | "moderate" | "poor" | "very_poor" | "severe";
 
 export const TIGHTNESS_VALUES = ["tight", "average", "leaky"] as const;
 export const TightnessSchema = z.enum(TIGHTNESS_VALUES);

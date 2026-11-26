@@ -4,6 +4,7 @@ import { CATEGORY_INFO } from "@/engines/aqi";
 import type { OutlookDay } from "@/domain/use-today";
 import { t } from "@/copy/en";
 
+/** Render 5-day NAQI outlook grid with estimated category badges. */
 export function OutlookCard({ outlook }: { outlook: OutlookDay[] }) {
   return (
     <GlassCard className="space-y-3">

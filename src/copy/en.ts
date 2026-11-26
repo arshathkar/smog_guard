@@ -12,7 +12,7 @@ import { settingsCopy } from "@/copy/settings";
 import { aboutCopy } from "@/copy/about";
 import { askCopy } from "@/copy/ask";
 
-export const en: Record<string, string> = {
+const en: Record<string, string> = {
   ...commonCopy,
   ...setupCopy,
   ...todayCopy,

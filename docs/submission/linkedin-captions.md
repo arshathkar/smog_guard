@@ -1,6 +1,6 @@
 # LinkedIn Post Captions (Without Emojis, §15.3, R-015)
 
-*Per hackathon submission requirements, all captions below contain zero emojis and maintain professional, technical clarity.*
+_Per hackathon submission requirements, all captions below contain zero emojis and maintain professional, technical clarity._
 
 ---
 
@@ -11,6 +11,7 @@ Every winter morning across North India starts with the same urgent questions: C
 To solve this, I built SmogGuard: a GenAI-powered assistant designed for families and communities navigating severe winter smog and urban air pollution.
 
 What SmogGuard does:
+
 - Translates atmospheric forecasts into India's CPCB National AQI categories, clearly explaining when going outside is least harmful for children, adults, and seniors.
 - Models indoor air using a single-zone mass balance simulation, helping families size air purifiers and know exactly when to air rooms.
 - Suggests low-emission daily routines and sustainable alternatives to driving, open burning, and wood heating with an active exposure gate.
@@ -30,6 +31,7 @@ Building GenAI applications for critical public health domains requires strict a
 In SmogGuard, I implemented a strict principle: "Numbers from engines, words from AI."
 
 Here is how the architecture works:
+
 1. Deterministic Engines: Pure TypeScript functions handle all calculations: rolling 24-hour CPCB AQI, outdoor activity windows, single-zone indoor mass balance, AHAM purifier sizing, EPA inhalation dosimetry, and TERI emission factors. All 10 golden test vectors match reference code with 100% precision.
 2. Grounded Language Layer: Google Gemini handles five specific narrative tasks: setup extraction from natural language, daily plan narration, impact explanation, cited evidence answers, and community notice generation.
 3. Claims Guard (CG-1 to CG-8): A multi-stage safety pipeline catches acute respiratory distress symptoms to display immediate emergency care directives, blocks unverified medical claims, strips commercial brand names, and verifies every digit against computed facts.
@@ -44,6 +46,7 @@ Explore the source code on GitHub.
 Proud to introduce SmogGuard, an open-source assistant for winter smog and urban air quality management built for the hackathon.
 
 Key Highlights:
+
 - CPCB National AQI calculation with CAMS Open-Meteo atmospheric forecast integration and trusted home monitor calibration.
 - Inhaled Dose Proxy: calculates actual inhaled PM2.5 in micrograms across daily routine blocks using EPA inhalation rates.
 - AHAM AC-1 (2026) air changes per hour (eACH) purifier sizing and natural ventilation advisor.

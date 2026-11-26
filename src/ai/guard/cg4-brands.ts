@@ -1,6 +1,6 @@
 import type { GuardCheckResult } from "@/ai/guard/types";
 
-export const BLOCKED_BRANDS = [
+const BLOCKED_BRANDS = [
   /\bdyson\b/i,
   /\bphilips\b/i,
   /\bxiaomi\b/i,

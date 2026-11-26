@@ -48,7 +48,8 @@ export const EMISSIONS_CARDS: readonly EvidenceCard[] = [
   {
     id: "B-23",
     title: "Clean household fuels",
-    claim: "WHO classifies LPG, biogas, natural gas, ethanol, and electricity as clean household fuels for cooking.",
+    claim:
+      "WHO classifies LPG, biogas, natural gas, ethanol, and electricity as clean household fuels for cooking.",
     source: "S-16",
     url: "https://www.who.int/tools/clean-household-energy-solutions-toolkit",
     status: "verified",

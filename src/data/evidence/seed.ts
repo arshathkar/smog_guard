@@ -4,7 +4,8 @@ export const SEED_CARDS: readonly EvidenceCard[] = [
   {
     id: "B-24",
     title: "Wet cleaning and HEPA vacuuming",
-    claim: "Wet mopping and HEPA vacuuming reduce resuspended indoor dust compared to dry sweeping.",
+    claim:
+      "Wet mopping and HEPA vacuuming reduce resuspended indoor dust compared to dry sweeping.",
     source: "none",
     url: "",
     status: "seed",
@@ -38,7 +39,8 @@ export const SEED_CARDS: readonly EvidenceCard[] = [
   {
     id: "B-27",
     title: "Sealing gaps",
-    claim: "Sealing gaps around doors and windows with weather-stripping reduces outdoor air infiltration.",
+    claim:
+      "Sealing gaps around doors and windows with weather-stripping reduces outdoor air infiltration.",
     source: "none",
     url: "",
     status: "seed",
@@ -49,7 +51,8 @@ export const SEED_CARDS: readonly EvidenceCard[] = [
   {
     id: "B-28",
     title: "Staying warm without fire",
-    claim: "Layered clothing, electric heaters, and blankets provide warmth without combustion-related indoor pollution.",
+    claim:
+      "Layered clothing, electric heaters, and blankets provide warmth without combustion-related indoor pollution.",
     source: "none",
     url: "",
     status: "seed",
@@ -72,7 +75,8 @@ export const SEED_CARDS: readonly EvidenceCard[] = [
   {
     id: "B-30",
     title: "Generators and construction dust",
-    claim: "Diesel generators and construction activity are significant local sources of PM2.5 and PM10.",
+    claim:
+      "Diesel generators and construction activity are significant local sources of PM2.5 and PM10.",
     source: "none",
     url: "",
     status: "seed",

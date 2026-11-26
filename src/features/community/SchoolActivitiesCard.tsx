@@ -14,6 +14,7 @@ interface SchoolActivitiesCardProps {
   category: Category;
 }
 
+/** Render MoHFW-aligned school activity decisions and commute guidance for the active NAQI band. */
 export function SchoolActivitiesCard({ rows, category }: SchoolActivitiesCardProps) {
   return (
     <GlassCard className="space-y-3">
@@ -24,8 +25,14 @@ export function SchoolActivitiesCard({ rows, category }: SchoolActivitiesCardPro
           return (
             <div key={row.activity} className="flex items-center justify-between py-2 gap-3">
               <span className="text-sm text-[var(--ink)] font-medium">{row.activity}</span>
-              <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-full shrink-0 ${meta.cls}`}>
-                {row.decision === "go_ahead" ? "Go ahead" : row.decision === "cut_back" ? "Cut back" : t("community.school.indoors")}
+              <span
+                className={`px-2.5 py-0.5 text-xs font-semibold rounded-full shrink-0 ${meta.cls}`}
+              >
+                {row.decision === "go_ahead"
+                  ? "Go ahead"
+                  : row.decision === "cut_back"
+                    ? "Cut back"
+                    : t("community.school.indoors")}
               </span>
             </div>
           );

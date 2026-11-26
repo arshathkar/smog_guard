@@ -17,6 +17,57 @@ const STEP_TABS: { num: SetupStep; key: string }[] = [
   { num: 4, key: "setup.tab.4" },
 ];
 
+function SetupStepPanel({ form }: { form: ReturnType<typeof useSetupForm> }) {
+  if (form.step === 1) {
+    return (
+      <StepPlace
+        query={form.placeQuery}
+        results={form.placeResults}
+        searching={form.searchingPlace}
+        currentPlace={form.currentPlace}
+        onSearch={form.handlePlaceSearch}
+        onSelectPlace={(p) => {
+          form.setCurrentPlace(p);
+          form.setPlaceResults([]);
+          form.setPlaceQuery("");
+        }}
+        onNext={() => form.setStep(2)}
+      />
+    );
+  }
+  if (form.step === 2) {
+    return (
+      <StepHousehold
+        members={form.members}
+        onAdd={form.addMember}
+        onRemove={form.removeMember}
+        onUpdate={form.updateMember}
+        onBack={() => form.setStep(1)}
+        onNext={() => form.setStep(3)}
+      />
+    );
+  }
+  if (form.step === 3) {
+    return (
+      <StepRooms
+        rooms={form.rooms}
+        onUpdateRoom={form.updateRoomField}
+        onBack={() => form.setStep(2)}
+        onNext={() => form.setStep(4)}
+      />
+    );
+  }
+  return (
+    <StepLifestyle
+      lifestyle={form.lifestyle}
+      onChange={form.setLocalLifestyle}
+      onBack={() => form.setStep(3)}
+      onFinish={form.handleFinish}
+    />
+  );
+}
+
+/** Household setup wizard composing progress meter, AI extractor, step tabs, and active step form. */
 export default function SetupPage() {
   const form = useSetupForm();
 
@@ -42,7 +93,10 @@ export default function SetupPage() {
         onExtract={form.handleAiExtract}
       />
 
-      <div className="flex border-b border-[var(--glass-border)] pb-2 gap-2 overflow-x-auto" role="tablist">
+      <div
+        className="flex border-b border-[var(--glass-border)] pb-2 gap-2 overflow-x-auto"
+        role="tablist"
+      >
         {STEP_TABS.map((s) => (
           <button
             key={s.num}
@@ -50,7 +104,9 @@ export default function SetupPage() {
             aria-selected={form.step === s.num}
             onClick={() => form.setStep(s.num)}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors min-h-[36px] ${
-              form.step === s.num ? "text-[var(--on-brand)] bg-[var(--brand)]" : "text-[var(--muted)] hover:text-[var(--ink)]"
+              form.step === s.num
+                ? "text-[var(--on-brand)] bg-[var(--brand)]"
+                : "text-[var(--muted)] hover:text-[var(--ink)]"
             }`}
           >
             {t(s.key)}
@@ -58,50 +114,7 @@ export default function SetupPage() {
         ))}
       </div>
 
-      {form.step === 1 && (
-        <StepPlace
-          query={form.placeQuery}
-          results={form.placeResults}
-          searching={form.searchingPlace}
-          currentPlace={form.currentPlace}
-          onSearch={form.handlePlaceSearch}
-          onSelectPlace={(p) => {
-            form.setCurrentPlace(p);
-            form.setPlaceResults([]);
-            form.setPlaceQuery("");
-          }}
-          onNext={() => form.setStep(2)}
-        />
-      )}
-
-      {form.step === 2 && (
-        <StepHousehold
-          members={form.members}
-          onAdd={form.addMember}
-          onRemove={form.removeMember}
-          onUpdate={form.updateMember}
-          onBack={() => form.setStep(1)}
-          onNext={() => form.setStep(3)}
-        />
-      )}
-
-      {form.step === 3 && (
-        <StepRooms
-          rooms={form.rooms}
-          onUpdateRoom={form.updateRoomField}
-          onBack={() => form.setStep(2)}
-          onNext={() => form.setStep(4)}
-        />
-      )}
-
-      {form.step === 4 && (
-        <StepLifestyle
-          lifestyle={form.lifestyle}
-          onChange={form.setLocalLifestyle}
-          onBack={() => form.setStep(3)}
-          onFinish={form.handleFinish}
-        />
-      )}
+      <SetupStepPanel form={form} />
     </div>
   );
 }

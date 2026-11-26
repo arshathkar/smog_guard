@@ -3,7 +3,7 @@ import { MemberSchema, RoomSchema } from "@/domain/schema/household";
 import { CommunitySchema, LifestyleSchema } from "@/domain/schema/lifestyle";
 import { AirSeriesSchema, CalibrationSchema, PlaceSchema } from "@/domain/schema/environment";
 
-export const PreferencesSchema = z.object({
+const PreferencesSchema = z.object({
   theme: z.enum(["light", "dark", "system"]).default("system"),
   glassReduced: z.boolean().default(false),
   contrastHigh: z.boolean().default(false),

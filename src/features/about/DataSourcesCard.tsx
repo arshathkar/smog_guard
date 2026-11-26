@@ -2,14 +2,33 @@ import { GlassCard } from "@/ui/Glass";
 import { t } from "@/copy/en";
 
 const DATA_SOURCES = [
-  { title: "Air Quality Data", desc: "Open-Meteo.com, based on Copernicus Atmosphere Monitoring Service (CAMS) ENSEMBLE data (CC BY 4.0)." },
-  { title: "National Health Advisory", desc: "India MoHFW & National Centre for Disease Control (NCDC) guidelines for health precautions." },
-  { title: "Human Inhalation Rates", desc: "U.S. EPA Exposure Factors Handbook (2011), mapped across 10 age bands and 5 activity levels." },
-  { title: "Purifier Sizing Standards", desc: "AHAM AC-1 (2026) standards for clean air delivery rate (CADR) and recommended 4.8 eACH." },
-  { title: "Emissions Factors", desc: "TERI (Delhi), Pandey et al. (2017), Christian et al. (2010), and CEA CO₂ Baseline Database v20." },
-  { title: "Local Privacy Architecture", desc: "100% client-side persistence in localStorage. No accounts, cookies, tracking, or remote database." },
+  {
+    title: "Air Quality Data",
+    desc: "Open-Meteo.com, based on Copernicus Atmosphere Monitoring Service (CAMS) ENSEMBLE data (CC BY 4.0).",
+  },
+  {
+    title: "National Health Advisory",
+    desc: "India MoHFW & National Centre for Disease Control (NCDC) guidelines for health precautions.",
+  },
+  {
+    title: "Human Inhalation Rates",
+    desc: "U.S. EPA Exposure Factors Handbook (2011), mapped across 10 age bands and 5 activity levels.",
+  },
+  {
+    title: "Purifier Sizing Standards",
+    desc: "AHAM AC-1 (2026) standards for clean air delivery rate (CADR) and recommended 4.8 eACH.",
+  },
+  {
+    title: "Emissions Factors",
+    desc: "TERI (Delhi), Pandey et al. (2017), Christian et al. (2010), and CEA CO₂ Baseline Database v20.",
+  },
+  {
+    title: "Local Privacy Architecture",
+    desc: "100% client-side persistence in localStorage. No accounts, cookies, tracking, or remote database.",
+  },
 ];
 
+/** Render attribution cards for data sources, air-quality feeds, and empirical modeling standards. */
 export function DataSourcesCard() {
   return (
     <GlassCard className="space-y-3">

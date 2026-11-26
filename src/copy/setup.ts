@@ -8,7 +8,8 @@ export const setupCopy: Record<string, string> = {
   "setup.sample.cta": "Try the sample day",
   "setup.sample.note": "Uses a synthetic severe-smog day. No network needed.",
   "setup.ai.title": "Quick Setup with AI (Optional)",
-  "setup.ai.desc": "Describe your home in one sentence (e.g. \"We are four in a 2BHK in Noida, my father has asthma, I drive 12 km to work\").",
+  "setup.ai.desc":
+    'Describe your home in one sentence (e.g. "We are four in a 2BHK in Noida, my father has asthma, I drive 12 km to work").',
   "setup.ai.label": "Or describe your home in one sentence",
   "setup.ai.placeholder": "Type your household description...",
   "setup.ai.button": "Auto-fill",
@@ -19,7 +20,8 @@ export const setupCopy: Record<string, string> = {
   "setup.tab.3": "3. Rooms",
   "setup.tab.4": "4. Routine",
   "setup.place.label": "Your Location (F1.1)",
-  "setup.place.desc": "Used to fetch hourly CAMS PM2.5 forecasts from Open-Meteo. Coordinates are rounded to ~10 km (0.1°) for privacy.",
+  "setup.place.desc":
+    "Used to fetch hourly CAMS PM2.5 forecasts from Open-Meteo. Coordinates are rounded to ~10 km (0.1°) for privacy.",
   "setup.place.placeholder": "Search your city or locality (e.g. Lucknow, Delhi)...",
   "setup.place.searching": "Searching places...",
   "setup.place.selected": "Selected Place:",
@@ -27,7 +29,8 @@ export const setupCopy: Record<string, string> = {
   "setup.place.help": "We send only this text, to find the place.",
   "setup.place.next": "Continue to Family →",
   "setup.members.title": "Household Members (F1.2)",
-  "setup.members.desc": "Children and seniors have higher breathing rates and stricter advice thresholds.",
+  "setup.members.desc":
+    "Children and seniors have higher breathing rates and stricter advice thresholds.",
   "setup.members.add": "+ Add Member",
   "setup.members.nickname": "Nickname",
   "setup.members.remove": "Remove",
@@ -40,7 +43,8 @@ export const setupCopy: Record<string, string> = {
   "setup.flag.pregnancy": "Pregnancy",
   "setup.flag.extra": "A doctor has advised extra care",
   "setup.room.title": "Rooms & Air Purifier (F1.3)",
-  "setup.room.desc": "Used by the single-zone indoor mass balance engine to calculate air changes and smoke removal.",
+  "setup.room.desc":
+    "Used by the single-zone indoor mass balance engine to calculate air changes and smoke removal.",
   "setup.room.mainTag": "Main Room",
   "setup.room.length": "Length (m)",
   "setup.room.width": "Width (m)",

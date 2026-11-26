@@ -7,7 +7,7 @@ import {
   type AgeBand,
 } from "@/domain/schema/enums";
 
-export const BlockSchema = z.object({
+const BlockSchema = z.object({
   start: z.number().min(0).max(24),
   end: z.number().min(0).max(24),
   place: z.enum(["home", "school_work", "outdoors"]),
@@ -19,13 +19,12 @@ export const BlockSchema = z.object({
 });
 export type Block = z.infer<typeof BlockSchema>;
 
-export const SensitiveFlagsSchema = z.object({
+const SensitiveFlagsSchema = z.object({
   breathing: z.boolean().default(false),
   heart: z.boolean().default(false),
   pregnancy: z.boolean().default(false),
   extraCare: z.boolean().default(false),
 });
-export type SensitiveFlags = z.infer<typeof SensitiveFlagsSchema>;
 
 export const MemberSchema = z.object({
   id: z.string(),

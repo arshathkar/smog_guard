@@ -41,5 +41,3 @@ export function searchCards(query: string, limit = 5): EvidenceCard[] {
     )
     .slice(0, limit);
 }
-
-export default evidenceCards;

@@ -13,6 +13,7 @@ interface WeeklyLedgerCardProps {
   onToggle: (key: string) => void;
 }
 
+/** Render interactive weekly low-emission habit ledger checklist. */
 export function WeeklyLedgerCard({ checked, onToggle }: WeeklyLedgerCardProps) {
   const activeCount = Object.values(checked).filter(Boolean).length;
 

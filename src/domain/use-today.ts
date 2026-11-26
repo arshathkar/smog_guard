@@ -3,7 +3,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { SAMPLE_PM10, SAMPLE_HOUR, TODAY_OFFSET, getSamplePM25Flat } from "@/data/sample-day";
+import {
+  SAMPLE_PM10,
+  SAMPLE_HOUR,
+  TODAY_OFFSET,
+  NOW_INDEX,
+  getSamplePM25Flat,
+  getSamplePM10Flat,
+} from "@/data/sample-day";
 import { SAMPLE_MEMBERS, SAMPLE_ROOM } from "@/data/sample-household";
 import { computeAqi, mean24, CATEGORY_INFO } from "@/engines/aqi";
 import { getAdviceLevel, ADVISORY_TEXT, type AdviceLevel } from "@/engines/advice";
@@ -53,7 +60,7 @@ export interface OutlookDay {
   category: Category;
 }
 
-export interface PurifierInfo {
+interface PurifierInfo {
   eACH: number;
   tier: string;
   neededCadr: number;
@@ -62,6 +69,102 @@ export interface PurifierInfo {
 
 // ─── Hook ───────────────────────────────────────────────────────────
 
+function buildOutlookDays(todayMean25: number, todayMean10: number): OutlookDay[] {
+  const scales = [1.0, 0.78, 0.59, 0.43, 0.37];
+  const dayLabels = ["Today", "Fri", "Sat", "Sun", "Mon"];
+  return scales.map((s, i) => {
+    const r = computeAqi(todayMean25 * s, todayMean10 * s);
+    return { label: dayLabels[i], aqi: r.index, category: r.category };
+  });
+}
+
+function buildMemberAdvisories(storeMembers: Member[], category: Category): MemberToday[] {
+  const activeMembers = storeMembers.length > 0 ? storeMembers : SAMPLE_MEMBERS;
+  return activeMembers.map((member) => {
+    const sens = isSensitive(member);
+    return { member, isSensitive: sens, adviceLevel: getAdviceLevel(category, sens) };
+  });
+}
+
+function resolvePlaceLabel(
+  storePlace: ReturnType<typeof useStore.getState>["place"],
+  sampleMode: boolean,
+): string {
+  if (storePlace) return storePlace.name;
+  return sampleMode ? "Delhi (Sample)" : "Delhi, India";
+}
+
+function buildCalibratedSeries(
+  storeCalibration: ReturnType<typeof useStore.getState>["calibration"],
+  nowIdx: number,
+) {
+  const raw = getSamplePM25Flat();
+  const calRes =
+    storeCalibration && storeCalibration.pm25 > 0
+      ? calibratePM25(raw, nowIdx, storeCalibration.pm25)
+      : null;
+  return {
+    flatPM25: calRes ? calRes.calibratedPM25 : raw,
+    isCalibrated: calRes !== null,
+    calibrationScale: calRes?.scale ?? 1,
+    calibrationClamped: calRes?.clamped ?? false,
+  };
+}
+
+function computeTodayData(params: {
+  storeMembers: Member[];
+  storeRooms: ReturnType<typeof useStore.getState>["rooms"];
+  storeCalibration: ReturnType<typeof useStore.getState>["calibration"];
+  storePlace: ReturnType<typeof useStore.getState>["place"];
+  sampleMode: boolean;
+}): TodayData {
+  const { storeMembers, storeRooms, storeCalibration, storePlace, sampleMode } = params;
+  const cal = buildCalibratedSeries(storeCalibration, NOW_INDEX);
+  const aqiResult = computeAqi(
+    mean24(cal.flatPM25, NOW_INDEX) ?? 0,
+    mean24(getSamplePM10Flat(), NOW_INDEX) ?? 0,
+  );
+
+  const todayPM25 = cal.flatPM25.slice(TODAY_OFFSET, TODAY_OFFSET + 24);
+  const tomorrowPM25 = cal.flatPM25.slice(TODAY_OFFSET + 24, TODAY_OFFSET + 48);
+  const activeRoom = storeRooms[0] ?? SAMPLE_ROOM;
+  const purResult = purifierSizing(activeRoom.purifierCadr ?? 0, roomVolume(activeRoom));
+
+  return {
+    aqi: aqiResult.index,
+    rawIndex: aqiResult.rawIndex,
+    category: aqiResult.category,
+    categoryLabel: CATEGORY_INFO[aqiResult.category].label,
+    dominant: aqiResult.dominant,
+    whoMultiple: aqiResult.whoMultiple,
+    currentHour: SAMPLE_HOUR,
+    advisoryGeneral: ADVISORY_TEXT[aqiResult.category].general,
+    advisorySensitive: ADVISORY_TEXT[aqiResult.category].sensitive,
+    adviceLevelGeneral: getAdviceLevel(aqiResult.category, false),
+    adviceLevelSensitive: getAdviceLevel(aqiResult.category, true),
+    members: buildMemberAdvisories(storeMembers, aqiResult.category),
+    outdoorWindow: findWindow(todayPM25, 6, 20, 0.75, true, "prolonged_light"),
+    tomorrowWindow: findWindow(tomorrowPM25, 6, 20, 0.75, true, "prolonged_light"),
+    hourlyPM25Today: todayPM25,
+    hourlyPM25Tomorrow: tomorrowPM25,
+    outlook: buildOutlookDays(
+      todayPM25.reduce((a, b) => a + b, 0) / 24,
+      SAMPLE_PM10.today.reduce((a, b) => a + b, 0) / 24,
+    ),
+    purifier: {
+      eACH: purResult.eACH,
+      tier: purResult.tier,
+      neededCadr: purResult.neededCADR4_8,
+      maxVolume: purResult.maxVolumeFor4_8,
+    },
+    isCalibrated: cal.isCalibrated,
+    calibrationScale: cal.calibrationScale,
+    calibrationClamped: cal.calibrationClamped,
+    placeName: resolvePlaceLabel(storePlace, sampleMode),
+  };
+}
+
+/** Derive reactive today AQI summary, safe windows, outlook, and purifier status for the active household. */
 export function useTodayData(): TodayData {
   const storeMembers = useStore((s) => s.members);
   const storeRooms = useStore((s) => s.rooms);
@@ -69,101 +172,8 @@ export function useTodayData(): TodayData {
   const storePlace = useStore((s) => s.place);
   const sampleMode = useStore((s) => s.sampleMode);
 
-  return useMemo(() => {
-    // Build 48h+ PM2.5/PM10 arrays for rolling mean
-    let flatPM25 = getSamplePM25Flat();
-    const nowIdx = TODAY_OFFSET + SAMPLE_HOUR;
-
-    let isCalibrated = false;
-    let calibrationScale = 1;
-    let calibrationClamped = false;
-
-    // Apply calibration if active
-    if (storeCalibration && storeCalibration.pm25 > 0) {
-      const calRes = calibratePM25(flatPM25, nowIdx, storeCalibration.pm25);
-      flatPM25 = calRes.calibratedPM25;
-      isCalibrated = true;
-      calibrationScale = calRes.scale;
-      calibrationClamped = calRes.clamped;
-    }
-
-    const m24pm25 = mean24(flatPM25, nowIdx) ?? 0;
-    const flatPM10 = [...SAMPLE_PM10.yesterday, ...SAMPLE_PM10.today, ...SAMPLE_PM10.tomorrow];
-    const m24pm10 = mean24(flatPM10, nowIdx) ?? 0;
-
-    const aqiResult = computeAqi(m24pm25, m24pm10);
-    const catInfo = CATEGORY_INFO[aqiResult.category];
-
-    // Advisory
-    const advisoryGeneral = ADVISORY_TEXT[aqiResult.category].general;
-    const advisorySensitive = ADVISORY_TEXT[aqiResult.category].sensitive;
-    const levelGeneral = getAdviceLevel(aqiResult.category, false);
-    const levelSensitive = getAdviceLevel(aqiResult.category, true);
-
-    // Members from store or sample
-    const activeMembers = storeMembers.length > 0 ? storeMembers : SAMPLE_MEMBERS;
-    const members: MemberToday[] = activeMembers.map((m) => {
-      const sens = isSensitive(m);
-      return {
-        member: m,
-        isSensitive: sens,
-        adviceLevel: getAdviceLevel(aqiResult.category, sens),
-      };
-    });
-
-    // Sliced today and tomorrow PM2.5
-    const todayPM25 = flatPM25.slice(TODAY_OFFSET, TODAY_OFFSET + 24);
-    const tomorrowPM25 = flatPM25.slice(TODAY_OFFSET + 24, TODAY_OFFSET + 48);
-
-    // Outdoor windows
-    const outdoorWindow = findWindow(todayPM25, 6, 20, 0.75, true, "prolonged_light");
-    const tomorrowWindow = findWindow(tomorrowPM25, 6, 20, 0.75, true, "prolonged_light");
-
-    // 5-day outlook
-    const todayMean25 = todayPM25.reduce((a, b) => a + b, 0) / 24;
-    const todayMean10 = SAMPLE_PM10.today.reduce((a, b) => a + b, 0) / 24;
-    const scales = [1.0, 0.78, 0.59, 0.43, 0.37];
-    const dayLabels = ["Today", "Fri", "Sat", "Sun", "Mon"];
-    const outlook: OutlookDay[] = scales.map((s, i) => {
-      const r = computeAqi(todayMean25 * s, todayMean10 * s);
-      return { label: dayLabels[i], aqi: r.index, category: r.category };
-    });
-
-    // Purifier
-    const activeRoom = storeRooms.length > 0 ? storeRooms[0] : SAMPLE_ROOM;
-    const vol = roomVolume(activeRoom);
-    const purResult = purifierSizing(activeRoom.purifierCadr ?? 0, vol);
-
-    const placeName = storePlace ? storePlace.name : (sampleMode ? "Delhi (Sample)" : "Delhi, India");
-
-    return {
-      aqi: aqiResult.index,
-      rawIndex: aqiResult.rawIndex,
-      category: aqiResult.category,
-      categoryLabel: catInfo.label,
-      dominant: aqiResult.dominant,
-      whoMultiple: aqiResult.whoMultiple,
-      currentHour: SAMPLE_HOUR,
-      advisoryGeneral,
-      advisorySensitive,
-      adviceLevelGeneral: levelGeneral,
-      adviceLevelSensitive: levelSensitive,
-      members,
-      outdoorWindow,
-      tomorrowWindow,
-      hourlyPM25Today: todayPM25,
-      hourlyPM25Tomorrow: tomorrowPM25,
-      outlook,
-      purifier: {
-        eACH: purResult.eACH,
-        tier: purResult.tier,
-        neededCadr: purResult.neededCADR4_8,
-        maxVolume: purResult.maxVolumeFor4_8,
-      },
-      isCalibrated,
-      calibrationScale,
-      calibrationClamped,
-      placeName,
-    };
-  }, [storeMembers, storeRooms, storeCalibration, storePlace, sampleMode]);
+  return useMemo(
+    () => computeTodayData({ storeMembers, storeRooms, storeCalibration, storePlace, sampleMode }),
+    [storeMembers, storeRooms, storeCalibration, storePlace, sampleMode],
+  );
 }

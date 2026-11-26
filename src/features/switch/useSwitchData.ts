@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { transportSaving, carpoolSaving, burningSaving, electricityCO2 } from "@/engines/emissions";
 import { useStore } from "@/domain/store";
 
+/** Compute personalized transport, open-burning, and electric heater switch comparisons. */
 export function useSwitchData() {
   const lifestyle = useStore((s) => s.lifestyle);
 

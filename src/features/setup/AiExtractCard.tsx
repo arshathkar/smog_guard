@@ -9,6 +9,7 @@ interface AiExtractCardProps {
   onExtract: () => void;
 }
 
+/** Render free-text AI profile extraction card for Step 0 onboarding. */
 export function AiExtractCard({
   sentence,
   extracting,

@@ -18,28 +18,37 @@ export interface RankedActionItem {
 
 const ACTION_METADATA: Record<
   string,
-  { title: string; air: string; city: string | null; conf: "high" | "medium" | "low"; explanation: string }
+  {
+    title: string;
+    air: string;
+    city: string | null;
+    conf: "high" | "medium" | "low";
+    explanation: string;
+  }
 > = {
   "indoor.seal_and_filter": {
     title: "Close up and clean the air in the main room",
     air: "≈ 40% lower (35–45%)",
     city: "none",
     conf: "medium",
-    explanation: "Running the purifier with windows closed brings particulate infiltration down to a minimum.",
+    explanation:
+      "Running the purifier with windows closed brings particulate infiltration down to a minimum.",
   },
   "routine.n95_commute": {
     title: "Wear a fitted N95 respirator on outdoor trips",
     air: "≈ 30% lower (15–45%)",
     city: null,
     conf: "low",
-    explanation: "Fitted N95 respirators filter out fine aerosol. Credit applies only for adult members with confirmed fit.",
+    explanation:
+      "Fitted N95 respirators filter out fine aerosol. Credit applies only for adult members with confirmed fit.",
   },
   "routine.play_indoors": {
     title: "Move outdoor play indoors",
     air: "≈ 15% lower (5–20%)",
     city: null,
     conf: "medium",
-    explanation: "Children inhale up to twice as much air per kg body weight during moderate outdoor play.",
+    explanation:
+      "Children inhale up to twice as much air per kg body weight during moderate outdoor play.",
   },
   "routine.walk_indoors": {
     title: "Do the evening walk indoors",
@@ -60,17 +69,20 @@ const ACTION_METADATA: Record<
     air: "Less traffic exposure",
     city: "8.6 kg CO₂e/wk",
     conf: "high",
-    explanation: "Replacing solo car trips with electric rail avoids tailpipe exhaust and carbon emissions.",
+    explanation:
+      "Replacing solo car trips with electric rail avoids tailpipe exhaust and carbon emissions.",
   },
   "indoor.windows_closed_only": {
     title: "Keep windows closed all day",
     air: "≈ 6% lower",
     city: null,
     conf: "medium",
-    explanation: "Keeping windows shut reduces natural ventilation ingress when outdoor air is severe.",
+    explanation:
+      "Keeping windows shut reduces natural ventilation ingress when outdoor air is severe.",
   },
 };
 
+/** Manage Today screen state: member filter, ranked action ranking/toggles, and PM2.5 monitor calibration. */
 export function useTodayPlan() {
   const data = useTodayData();
   const sampleMode = useStore((s) => s.sampleMode);

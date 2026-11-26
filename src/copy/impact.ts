@@ -7,7 +7,8 @@ export const impactCopy: Record<string, string> = {
   "impact.dose.subtitle": "Comparing habitual day vs closing up and running the air purifier",
   "impact.dose.reduction": "About {{pct}}% lower",
   "impact.dose.range": "(range {{low}}–{{high}}%)",
-  "impact.how.details": "Calculated using EPA breathing rates for {{ageBand}}, simulated indoor concentrations, and activity patterns across 24 hours.",
+  "impact.how.details":
+    "Calculated using EPA breathing rates for {{ageBand}}, simulated indoor concentrations, and activity patterns across 24 hours.",
   "impact.how.status": "Status: verified factors + single-zone indoor mass balance.",
   "impact.city.commuteTitle": "Commute alternatives",
   "impact.city.commuteSub": "Metro & ride-sharing emissions avoided",
@@ -18,17 +19,22 @@ export const impactCopy: Record<string, string> = {
   "impact.city.carpoolDesc": "Saves {{kg}} kg CO₂e/week compared to solo driving",
   "impact.city.localTitle": "Local emissions",
   "impact.city.localSub": "Preventing open burning and biomass smoke",
-  "impact.city.woodSummary": "Not burning 3 kg of wood avoids about {{central}} g PM2.5 (range {{low}}–{{high}} g) directly at breathing height.",
+  "impact.city.woodSummary":
+    "Not burning 3 kg of wood avoids about {{central}} g PM2.5 (range {{low}}–{{high}} g) directly at breathing height.",
   "impact.ledger.active": "{{count}} actions active",
   "impact.ledger.item.cleanAir": "Close up and clean the air in the main room",
   "impact.ledger.item.metro": "Take the metro or shared transit 3 days",
   "impact.ledger.item.noBurn": "Keep warm without burning wood or waste",
   "impact.ledger.item.movePlay": "Move outdoor activities indoors during peak smog",
-  "impact.air.line": "{{action}} lowers the fine dust {{member}} breathes in by about {{pct}} (range {{low}} to {{high}}).",
+  "impact.air.line":
+    "{{action}} lowers the fine dust {{member}} breathes in by about {{pct}} (range {{low}} to {{high}}).",
   "impact.city.none": "This action mostly protects your family. It does not change the city's air.",
-  "impact.city.some": "This avoids about {{amount}}. It is a small share of what a whole neighbourhood would need to do.",
-  "impact.scale": "One home cannot clean a city's air. What you can change is what you breathe, and, together with neighbours, what is emitted nearby.",
-  "impact.notMean": "These are estimates of dust breathed in. They are not predictions of health outcomes.",
+  "impact.city.some":
+    "This avoids about {{amount}}. It is a small share of what a whole neighbourhood would need to do.",
+  "impact.scale":
+    "One home cannot clean a city's air. What you can change is what you breathe, and, together with neighbours, what is emitted nearby.",
+  "impact.notMean":
+    "These are estimates of dust breathed in. They are not predictions of health outcomes.",
   "impact.dose.title": "How much dust you breathe in",
   "impact.dose.before": "Before",
   "impact.dose.after": "After your plan",
@@ -36,7 +42,8 @@ export const impactCopy: Record<string, string> = {
   "impact.how": "How we calculated",
   "impact.how.help": "Open to see the inputs, the factors, their sources and the range.",
   "impact.context.title": "Reported for Delhi's winter air",
-  "impact.context.note": "As reported, 2021 to 2025 data, Delhi only. Shares of fine dust by source.",
+  "impact.context.note":
+    "As reported, 2021 to 2025 data, Delhi only. Shares of fine dust by source.",
   "impact.ledger.title": "Your weekly ledger",
   "impact.ledger.add": "Add to my week",
   "impact.ledger.times": "times a week",

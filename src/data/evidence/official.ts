@@ -22,7 +22,16 @@ export const OFFICIAL_CARDS: readonly EvidenceCard[] = [
     url: "https://airquality.cpcb.gov.in",
     status: "verified",
     checkedOn: "2026-11-20",
-    tags: ["sensitive", "children", "elderly", "pregnancy", "asthma", "heart", "workers", "outdoor"],
+    tags: [
+      "sensitive",
+      "children",
+      "elderly",
+      "pregnancy",
+      "asthma",
+      "heart",
+      "workers",
+      "outdoor",
+    ],
     bands: [],
   },
   {
@@ -46,7 +55,18 @@ export const OFFICIAL_CARDS: readonly EvidenceCard[] = [
     url: "https://airquality.cpcb.gov.in",
     status: "verified",
     checkedOn: "2026-11-20",
-    tags: ["burning", "wood", "coal", "dung", "incense", "mosquito coil", "cooking", "heating", "lpg", "electricity"],
+    tags: [
+      "burning",
+      "wood",
+      "coal",
+      "dung",
+      "incense",
+      "mosquito coil",
+      "cooking",
+      "heating",
+      "lpg",
+      "electricity",
+    ],
     bands: [],
   },
   {
@@ -76,8 +96,7 @@ export const OFFICIAL_CARDS: readonly EvidenceCard[] = [
   {
     id: "B-07",
     title: "Timing of outdoor activity",
-    claim:
-      "Avoid outdoor exercise during morning and late evening hours on Poor or worse days.",
+    claim: "Avoid outdoor exercise during morning and late evening hours on Poor or worse days.",
     source: "S-01",
     url: "https://airquality.cpcb.gov.in",
     status: "verified",

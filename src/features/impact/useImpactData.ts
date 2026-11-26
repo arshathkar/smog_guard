@@ -9,13 +9,51 @@ import { compareMemberDose } from "@/engines/exposure";
 import { transportSaving, carpoolSaving, burningSaving } from "@/engines/emissions";
 import type { Member } from "@/domain/schema";
 
+function computeExposureForMember(params: {
+  member: Member;
+  room: typeof SAMPLE_ROOM;
+  roomVol: number;
+  hasRespirator: boolean;
+  fitChecked: boolean;
+}) {
+  const { member, room, roomVol, hasRespirator, fitChecked } = params;
+  const todayPM25 = [...SAMPLE_PM25.today];
+  const indoorConfig: IndoorConfig = {
+    volumeM3: roomVol,
+    tightness: room.tightness,
+    purifierCadr: room.purifierCadr ?? 240,
+  };
+  const beforeConfig: IndoorConfig = { ...indoorConfig, purifierCadr: 0 };
+  const indoorBeforeCentral = simulateIndoor(
+    todayPM25,
+    room.windowsOpenHours,
+    [],
+    beforeConfig,
+    "central",
+  );
+  const indoorAfterSets = simulateIndoorAllSets(todayPM25, [], room.purifierOnHours, indoorConfig);
+  const blocks =
+    member.blocks && member.blocks.length > 0 ? member.blocks : SAMPLE_MEMBERS[0].blocks;
+
+  return compareMemberDose({
+    member,
+    blocks,
+    outdoorPM25: todayPM25,
+    indoorBeforeCentral,
+    indoorAfterSets,
+    hasRespirator,
+    fitChecked,
+  });
+}
+
+/** Compute personal exposure-dose comparisons and city emissions savings for the active household. */
 export function useImpactData() {
   const storeMembers = useStore((s) => s.members);
   const storeRooms = useStore((s) => s.rooms);
   const lifestyle = useStore((s) => s.lifestyle);
 
   const members: Member[] = storeMembers.length > 0 ? storeMembers : SAMPLE_MEMBERS;
-  const room = storeRooms.length > 0 ? storeRooms[0] : SAMPLE_ROOM;
+  const room = storeRooms[0] ?? SAMPLE_ROOM;
   const roomVol = room ? room.length * room.width * room.height : SAMPLE_ROOM_VOLUME;
 
   const [selectedMemberId, setSelectedMemberId] = useState<string>(members[0]?.id ?? "aarav");
@@ -27,43 +65,28 @@ export function useImpactData() {
   });
 
   const member = members.find((m) => m.id === selectedMemberId) ?? members[0];
-
-  const exposureData = useMemo(() => {
-    const todayPM25 = [...SAMPLE_PM25.today];
-    const indoorConfig: IndoorConfig = {
-      volumeM3: roomVol,
-      tightness: room.tightness,
-      purifierCadr: room.purifierCadr ?? 240,
-    };
-
-    const beforeConfig: IndoorConfig = { ...indoorConfig, purifierCadr: 0 };
-    const indoorBeforeCentral = simulateIndoor(todayPM25, room.windowsOpenHours, [], beforeConfig, "central");
-    const indoorAfterSets = simulateIndoorAllSets(todayPM25, [], room.purifierOnHours, indoorConfig);
-    const blocks = member.blocks && member.blocks.length > 0 ? member.blocks : SAMPLE_MEMBERS[0].blocks;
-
-    return compareMemberDose({
-      member,
-      blocks,
-      outdoorPM25: todayPM25,
-      indoorBeforeCentral,
-      indoorAfterSets,
-      hasRespirator: lifestyle.hasRespirator,
-      fitChecked: lifestyle.fitChecked,
-    });
-  }, [member, room, roomVol, lifestyle]);
+  const exposureData = useMemo(
+    () =>
+      computeExposureForMember({
+        member,
+        room,
+        roomVol,
+        hasRespirator: lifestyle.hasRespirator,
+        fitChecked: lifestyle.fitChecked,
+      }),
+    [member, room, roomVol, lifestyle.hasRespirator, lifestyle.fitChecked],
+  );
 
   const emissionsData = useMemo(() => {
-    const kmPerWeek = lifestyle.commute?.km ? lifestyle.commute.km * 2 * (lifestyle.commute.daysPerWeek ?? 5) : 150;
+    const kmPerWeek = lifestyle.commute?.km
+      ? lifestyle.commute.km * 2 * (lifestyle.commute.daysPerWeek ?? 5)
+      : 150;
     return {
       metro: transportSaving("car", "metro", kmPerWeek),
       carpool: carpoolSaving(kmPerWeek, 1, 3),
       woodBurn: burningSaving("wood", 3),
     };
   }, [lifestyle]);
-
-  const toggleLedger = (key: string) => {
-    setLedgerChecked((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
 
   return {
     members,
@@ -73,7 +96,7 @@ export function useImpactData() {
     activeTab,
     setActiveTab,
     ledgerChecked,
-    toggleLedger,
+    toggleLedger: (key: string) => setLedgerChecked((prev) => ({ ...prev, [key]: !prev[key] })),
     exposureData,
     emissionsData,
   };

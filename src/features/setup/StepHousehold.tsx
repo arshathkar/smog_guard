@@ -24,6 +24,97 @@ interface StepHouseholdProps {
   onNext: () => void;
 }
 
+function MemberFlagsPanel({
+  member,
+  onUpdate,
+}: {
+  member: Member;
+  onUpdate: (id: string, updates: Partial<Member>) => void;
+}) {
+  return (
+    <div>
+      <span className="text-[var(--muted)] block mb-1">{t("setup.members.flags")}</span>
+      <label className="flex items-center gap-1.5 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={member.sensitive.breathing}
+          onChange={(e) =>
+            onUpdate(member.id, { sensitive: { ...member.sensitive, breathing: e.target.checked } })
+          }
+          className="accent-[var(--brand)] rounded"
+        />
+        <span>{t("setup.flag.breathing")}</span>
+      </label>
+      <label className="flex items-center gap-1.5 cursor-pointer mt-1">
+        <input
+          type="checkbox"
+          checked={member.sensitive.heart}
+          onChange={(e) =>
+            onUpdate(member.id, { sensitive: { ...member.sensitive, heart: e.target.checked } })
+          }
+          className="accent-[var(--brand)] rounded"
+        />
+        <span>{t("setup.flag.heart")}</span>
+      </label>
+    </div>
+  );
+}
+
+function MemberRowCard({
+  member,
+  canRemove,
+  onRemove,
+  onUpdate,
+}: {
+  member: Member;
+  canRemove: boolean;
+  onRemove: (id: string) => void;
+  onUpdate: (id: string, updates: Partial<Member>) => void;
+}) {
+  return (
+    <div className="p-3 rounded-[var(--r-control)] bg-[var(--glass-2)] space-y-2 border border-[var(--glass-border)]">
+      <div className="flex items-center justify-between gap-2">
+        <input
+          type="text"
+          value={member.name}
+          onChange={(e) => onUpdate(member.id, { name: e.target.value })}
+          className="font-bold text-sm bg-transparent border-b border-transparent hover:border-[var(--glass-border)] focus:border-[var(--brand)] text-[var(--ink)] px-1"
+          placeholder={t("setup.members.nickname")}
+        />
+        {canRemove && (
+          <button
+            onClick={() => onRemove(member.id)}
+            className="text-xs text-[var(--danger-text)] hover:underline"
+          >
+            {t("setup.members.remove")}
+          </button>
+        )}
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div>
+          <label className="text-[var(--muted)] block mb-1">{t("setup.members.age")}</label>
+          <select
+            value={member.ageBand}
+            onChange={(e) => {
+              const parsed = AgeBandSchema.safeParse(e.target.value);
+              if (parsed.success) onUpdate(member.id, { ageBand: parsed.data });
+            }}
+            className="w-full px-2 py-1.5 rounded border border-[var(--glass-border)] bg-[var(--surface-solid)] text-[var(--ink)] text-xs"
+          >
+            {AGE_BANDS.map((band) => (
+              <option key={band} value={band}>
+                {AGE_LABELS[band]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <MemberFlagsPanel member={member} onUpdate={onUpdate} />
+      </div>
+    </div>
+  );
+}
+
+/** Step 2 of setup: add, remove, and configure household members and sensitivity flags. */
 export function StepHousehold({
   members,
   onAdd,
@@ -47,75 +138,28 @@ export function StepHousehold({
           {t("setup.members.add")}
         </button>
       </div>
-
       <div className="space-y-3">
         {members.map((m) => (
-          <div key={m.id} className="p-3 rounded-[var(--r-control)] bg-[var(--glass-2)] space-y-2 border border-[var(--glass-border)]">
-            <div className="flex items-center justify-between gap-2">
-              <input
-                type="text"
-                value={m.name}
-                onChange={(e) => onUpdate(m.id, { name: e.target.value })}
-                className="font-bold text-sm bg-transparent border-b border-transparent hover:border-[var(--glass-border)] focus:border-[var(--brand)] text-[var(--ink)] px-1"
-                placeholder={t("setup.members.nickname")}
-              />
-              {members.length > 1 && (
-                <button onClick={() => onRemove(m.id)} className="text-xs text-[var(--danger-text)] hover:underline">
-                  {t("setup.members.remove")}
-                </button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div>
-                <label className="text-[var(--muted)] block mb-1">{t("setup.members.age")}</label>
-                <select
-                  value={m.ageBand}
-                  onChange={(e) => {
-                    const parsed = AgeBandSchema.safeParse(e.target.value);
-                    if (parsed.success) onUpdate(m.id, { ageBand: parsed.data });
-                  }}
-                  className="w-full px-2 py-1.5 rounded border border-[var(--glass-border)] bg-[var(--surface-solid)] text-[var(--ink)] text-xs"
-                >
-                  {AGE_BANDS.map((band) => (
-                    <option key={band} value={band}>
-                      {AGE_LABELS[band]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <span className="text-[var(--muted)] block mb-1">{t("setup.members.flags")}</span>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={m.sensitive.breathing}
-                    onChange={(e) => onUpdate(m.id, { sensitive: { ...m.sensitive, breathing: e.target.checked } })}
-                    className="accent-[var(--brand)] rounded"
-                  />
-                  <span>{t("setup.flag.breathing")}</span>
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer mt-1">
-                  <input
-                    type="checkbox"
-                    checked={m.sensitive.heart}
-                    onChange={(e) => onUpdate(m.id, { sensitive: { ...m.sensitive, heart: e.target.checked } })}
-                    className="accent-[var(--brand)] rounded"
-                  />
-                  <span>{t("setup.flag.heart")}</span>
-                </label>
-              </div>
-            </div>
-          </div>
+          <MemberRowCard
+            key={m.id}
+            member={m}
+            canRemove={members.length > 1}
+            onRemove={onRemove}
+            onUpdate={onUpdate}
+          />
         ))}
       </div>
-
       <div className="flex justify-between pt-2">
-        <button onClick={onBack} className="px-4 py-2 text-xs font-semibold text-[var(--muted)] hover:text-[var(--ink)]">
+        <button
+          onClick={onBack}
+          className="px-4 py-2 text-xs font-semibold text-[var(--muted)] hover:text-[var(--ink)]"
+        >
           {t("setup.back")}
         </button>
-        <button onClick={onNext} className="px-5 py-2 rounded-full text-sm font-semibold bg-[var(--brand)] text-[var(--on-brand)] cursor-pointer">
+        <button
+          onClick={onNext}
+          className="px-5 py-2 rounded-full text-sm font-semibold bg-[var(--brand)] text-[var(--on-brand)] cursor-pointer"
+        >
           {t("setup.members.next")}
         </button>
       </div>

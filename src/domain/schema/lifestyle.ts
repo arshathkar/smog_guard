@@ -7,13 +7,12 @@ import {
   WASTE_TYPES,
 } from "@/domain/schema/enums";
 
-export const CommuteSchema = z.object({
+const CommuteSchema = z.object({
   mode: TransportModeSchema.default("none"),
   km: z.number().min(0).default(0),
   daysPerWeek: z.number().min(0).max(7).default(5),
   occupants: z.number().min(1).max(10).default(1),
 });
-export type Commute = z.infer<typeof CommuteSchema>;
 
 export const LifestyleSchema = z.object({
   cookingFuel: z.enum(COOKING_FUELS).default("lpg"),
@@ -27,7 +26,7 @@ export const LifestyleSchema = z.object({
 });
 export type Lifestyle = z.infer<typeof LifestyleSchema>;
 
-export const SharedRoomSchema = z.object({
+const SharedRoomSchema = z.object({
   name: z.string(),
   length: z.number().positive(),
   width: z.number().positive(),

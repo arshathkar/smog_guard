@@ -10,7 +10,13 @@ import { checkAbsoluteClaims } from "@/ai/guard/cg5-claims";
 import { checkAndSubstituteNumbers } from "@/ai/guard/cg6-numbers";
 import { checkCitations, checkInstructionLeakage } from "@/ai/guard/cg7-cg8-integrity";
 
-export { EMERGENCY_REPLY, MEDICAL_REPLY, SCOPE_REPLY, type GuardCheckResult, type GuardCode } from "@/ai/guard/types";
+export {
+  EMERGENCY_REPLY,
+  MEDICAL_REPLY,
+  SCOPE_REPLY,
+  type GuardCheckResult,
+  type GuardCode,
+} from "@/ai/guard/types";
 
 /** Check incoming user input before calling any language model. */
 export function checkUserInput(input: string): GuardCheckResult {
@@ -70,7 +76,10 @@ function validateArrayField(
   return { passed: true, cleaned: out };
 }
 
-function checkCitationsArray(citations: unknown[], allowedCitations?: string[]): GuardCheckResult | null {
+function checkCitationsArray(
+  citations: unknown[],
+  allowedCitations?: string[],
+): GuardCheckResult | null {
   for (const cit of citations) {
     if (typeof cit !== "string" || (allowedCitations && !allowedCitations.includes(cit))) {
       return { passed: false, code: "CG-7" };
@@ -79,30 +88,23 @@ function checkCitationsArray(citations: unknown[], allowedCitations?: string[]):
   return null;
 }
 
-/** Validate a structured JSON model response field-by-field through Claims Guard. */
-export function checkStructuredModelOutput(
-  rawJson: string,
+function parseJsonRecord(rawJson: string): Record<string, unknown> | null {
+  try {
+    const parsedUnknown: unknown = JSON.parse(rawJson);
+    if (!parsedUnknown || typeof parsedUnknown !== "object" || Array.isArray(parsedUnknown)) {
+      return null;
+    }
+    return { ...(parsedUnknown as Record<string, unknown>) };
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeParsedFields(
+  parsed: Record<string, unknown>,
   allowedCitations?: string[],
   substitutedFacts?: Record<string, string>,
-): GuardCheckResult & { parsed?: Record<string, unknown> } {
-  let parsedUnknown: unknown;
-  try {
-    parsedUnknown = JSON.parse(rawJson);
-  } catch {
-    return { passed: false };
-  }
-
-  if (!parsedUnknown || typeof parsedUnknown !== "object" || Array.isArray(parsedUnknown)) {
-    return { passed: false };
-  }
-
-  const parsed = { ...(parsedUnknown as Record<string, unknown>) };
-
-  if (Array.isArray(parsed.citations)) {
-    const citErr = checkCitationsArray(parsed.citations, allowedCitations);
-    if (citErr) return citErr;
-  }
-
+): GuardCheckResult | null {
   for (const key of Object.keys(parsed)) {
     const val = parsed[key];
     if (key === "citations" || key === "ops") continue;
@@ -116,13 +118,36 @@ export function checkStructuredModelOutput(
       parsed[key] = arrRes.cleaned;
     }
   }
+  return null;
+}
+
+function validateStructuredOps(ops: unknown[]): GuardCheckResult | null {
+  const opsText = JSON.stringify(ops);
+  const inputErr = checkUserInput(opsText);
+  if (!inputErr.passed) return inputErr;
+  return checkBrandsAndPrices(opsText);
+}
+
+/** Validate a structured JSON model response field-by-field through Claims Guard. */
+export function checkStructuredModelOutput(
+  rawJson: string,
+  allowedCitations?: string[],
+  substitutedFacts?: Record<string, string>,
+): GuardCheckResult & { parsed?: Record<string, unknown> } {
+  const parsed = parseJsonRecord(rawJson);
+  if (!parsed) return { passed: false };
+
+  if (Array.isArray(parsed.citations)) {
+    const citErr = checkCitationsArray(parsed.citations, allowedCitations);
+    if (citErr) return citErr;
+  }
+
+  const fieldErr = sanitizeParsedFields(parsed, allowedCitations, substitutedFacts);
+  if (fieldErr) return fieldErr;
 
   if (Array.isArray(parsed.ops)) {
-    const opsText = JSON.stringify(parsed.ops);
-    const inputErr = checkUserInput(opsText);
-    if (!inputErr.passed) return inputErr;
-    const brandErr = checkBrandsAndPrices(opsText);
-    if (brandErr) return brandErr;
+    const opsErr = validateStructuredOps(parsed.ops);
+    if (opsErr) return opsErr;
   }
 
   return { passed: true, parsed };

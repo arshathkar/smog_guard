@@ -9,6 +9,7 @@ interface BurningCardProps {
   waste: BurningSaving;
 }
 
+/** Render g PM2.5 avoided per week across wood, leaves, and mixed waste burning alternatives. */
 export function BurningCard({ wood, leaves, waste }: BurningCardProps) {
   const items = [
     { what: "wood", kg: 3, data: wood },
@@ -21,8 +22,13 @@ export function BurningCard({ wood, leaves, waste }: BurningCardProps) {
       <h2 className="text-base font-semibold text-[var(--ink)]">{t("switch.burning.title")}</h2>
 
       {items.map((row) => (
-        <div key={row.what} className="p-3 rounded-[var(--r-control)] space-y-1 bg-[var(--glass-2)]">
-          <p className="text-sm font-medium text-[var(--ink)]">{t("switch.burning.item", { what: row.what })}</p>
+        <div
+          key={row.what}
+          className="p-3 rounded-[var(--r-control)] space-y-1 bg-[var(--glass-2)]"
+        >
+          <p className="text-sm font-medium text-[var(--ink)]">
+            {t("switch.burning.item", { what: row.what })}
+          </p>
           <p className="text-sm text-[var(--muted)]">
             {t("switch.burning.detail", {
               kg: row.kg,

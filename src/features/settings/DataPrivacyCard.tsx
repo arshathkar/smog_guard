@@ -10,6 +10,7 @@ interface DataPrivacyCardProps {
   onRequestDelete: () => void;
 }
 
+/** Render local-only data export, backup import, and device-wipe controls with privacy links. */
 export function DataPrivacyCard({
   fileInputRef,
   onFileChange,

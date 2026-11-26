@@ -10,13 +10,24 @@ import { ActionsListCard } from "@/features/today/ActionsListCard";
 import { OutlookCard } from "@/features/today/OutlookCard";
 import { t } from "@/copy/en";
 
-export default function TodayPage() {
-  const plan = useTodayPlan();
-  const { data } = plan;
-
+function TodayStatusBanners({
+  sampleMode,
+  isCalibrated,
+  pm25,
+  scale,
+  clamped,
+  onReset,
+}: {
+  sampleMode: boolean;
+  isCalibrated: boolean;
+  pm25: number;
+  scale: number;
+  clamped: boolean;
+  onReset: () => void;
+}) {
   return (
-    <div className="space-y-4 max-w-2xl mx-auto">
-      {plan.sampleMode && (
+    <>
+      {sampleMode && (
         <div
           className="rounded-[var(--r-control)] px-3 py-2 text-sm font-medium flex items-center justify-between status-warning"
           role="alert"
@@ -25,22 +36,39 @@ export default function TodayPage() {
           <span className="text-xs opacity-75 font-mono">{t("today.sampleTimestamp")}</span>
         </div>
       )}
-
-      {data.isCalibrated && (
+      {isCalibrated && (
         <div className="rounded-[var(--r-control)] px-3 py-2 text-xs font-medium flex items-center justify-between status-info">
           <span>
             {t("today.calib.status", {
-              pm25: plan.calibration?.pm25 ?? 0,
-              scale: data.calibrationScale.toFixed(2),
-              clamped: data.calibrationClamped ? t("today.calib.clampedNote") : "",
+              pm25,
+              scale: scale.toFixed(2),
+              clamped: clamped ? t("today.calib.clampedNote") : "",
             })}
           </span>
-          <button onClick={plan.handleRemoveCalibration} className="underline font-bold ml-2 hover:opacity-80">
+          <button onClick={onReset} className="underline font-bold ml-2 hover:opacity-80">
             {t("today.calib.reset")}
           </button>
         </div>
       )}
+    </>
+  );
+}
 
+/** Today dashboard orchestrating live/sample AQI banner, advisories, safe windows, and ranked actions. */
+export default function TodayPage() {
+  const plan = useTodayPlan();
+  const { data } = plan;
+
+  return (
+    <div className="space-y-4 max-w-2xl mx-auto">
+      <TodayStatusBanners
+        sampleMode={plan.sampleMode}
+        isCalibrated={data.isCalibrated}
+        pm25={plan.calibration?.pm25 ?? 0}
+        scale={data.calibrationScale}
+        clamped={data.calibrationClamped}
+        onReset={plan.handleRemoveCalibration}
+      />
       <AirNowCard
         data={data}
         showCalibForm={plan.showCalibForm}
@@ -50,31 +78,27 @@ export default function TodayPage() {
         onApplyCalib={plan.handleApplyCalibration}
         onCloseCalib={() => plan.setShowCalibForm(false)}
       />
-
       <AdvisoryCard
         category={data.category}
         general={data.advisoryGeneral}
         sensitive={data.advisorySensitive}
       />
-
       <MemberSelector
         members={data.members}
         selectedIdx={plan.selectedMemberIdx}
         onSelect={plan.setSelectedMemberIdx}
       />
-
       <OutdoorWindowsCard wind={data.outdoorWindow} tomorrow={data.tomorrowWindow} />
-
       <ActionsListCard
         topActions={plan.topActions}
         moreActions={plan.moreActions}
         addedActions={plan.addedActions}
         onToggleAdd={plan.toggleAddToDay}
       />
-
       <OutlookCard outlook={data.outlook} />
-
-      <footer className="text-xs text-[var(--muted)] pt-2 leading-relaxed">{t("label.attribution")}</footer>
+      <footer className="text-xs text-[var(--muted)] pt-2 leading-relaxed">
+        {t("label.attribution")}
+      </footer>
     </div>
   );
 }

@@ -33,7 +33,11 @@ export default function HomePage() {
       </GlassCard>
 
       <PurifierSizingCard pur={pur} />
-      <IndoorScenariosCard roomName={room.name} outdoorMean={data.outdoorMean} scenarios={scenarios} />
+      <IndoorScenariosCard
+        roomName={room.name}
+        outdoorMean={data.outdoorMean}
+        scenarios={scenarios}
+      />
       <VentilationCard vent={vent} />
     </div>
   );

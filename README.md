@@ -10,31 +10,34 @@
 
 Every requirement in the challenge prompt maps directly to an active feature and engine in SmogGuard:
 
-| Brief phrase | Feature | Where to see it | Test Vector |
-|---|---|---|---|
-| **"GenAI-powered assistant"** | Ask Dock with cited evidence cards, profile extraction, plan & notice narration | Floating Ask Dock, `/setup`, `/today` | `UT-GRD`, `AI-RT`, `ET-07` |
-| **"Helps families"** | Household model with age bands, breathing rates & sensitivity flags | `/setup`, `/today` (member filter) | `UT-HH`, `G-5`, `ET-02` |
-| **"And communities"** | Community mode: action plans by AQI band, collective burning savings, notice drafter | `/community` | `UT-AGG`, `G-9`, `ET-08` |
-| **"Navigate severe winter smog"** | CPCB NAQI category, rolling 24-hr mean, WHO multiple, monitor calibration | `/today` | `UT-AQI`, `G-1`, `G-8` |
-| **"Low-emission daily routines"** | Weighted action ranker (`Do first`) and outdoor activity windows | `/today` | `UT-RNK`, `G-2`, `G-10` |
-| **"Indoor air quality hacks"** | AHAM purifier sizing (eACH), single-zone mass balance indoor model, airing advisor | `/home` | `UT-IND`, `UT-PUR`, `G-4`, `G-7` |
-| **"Sustainable alternatives"** | Cleaner commute shifts, ride-sharing, heating/biomass alternatives with trade-off gate | `/switch` | `UT-EMI`, `G-6`, `ET-05` |
-| **"Tailored to their location"** | Open-Meteo CAMS forecast by coordinates (rounded to 0.1°), Place Picker | TopBar, `/setup`, `/today` | `UT-TIM`, `ET-02` |
-| **"And lifestyle"** | Commute distance, cooking fuel, heating type, schedule flexibility | `/setup`, `/switch` | `UT-RNK`, `ET-02` |
-| **"Clearly explaining direct impact"** | Inhaled dose proxy (µg PM2.5) before/after, emissions avoided, "How we calculated" | `/impact` | `UT-EXP`, `G-5`, `CT-IMP` |
+| Brief phrase                           | Feature                                                                                | Where to see it                       | Test Vector                      |
+| -------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------- | -------------------------------- |
+| **"GenAI-powered assistant"**          | Ask Dock with cited evidence cards, profile extraction, plan & notice narration        | Floating Ask Dock, `/setup`, `/today` | `UT-GRD`, `AI-RT`, `ET-07`       |
+| **"Helps families"**                   | Household model with age bands, breathing rates & sensitivity flags                    | `/setup`, `/today` (member filter)    | `UT-HH`, `G-5`, `ET-02`          |
+| **"And communities"**                  | Community mode: action plans by AQI band, collective burning savings, notice drafter   | `/community`                          | `UT-AGG`, `G-9`, `ET-08`         |
+| **"Navigate severe winter smog"**      | CPCB NAQI category, rolling 24-hr mean, WHO multiple, monitor calibration              | `/today`                              | `UT-AQI`, `G-1`, `G-8`           |
+| **"Low-emission daily routines"**      | Weighted action ranker (`Do first`) and outdoor activity windows                       | `/today`                              | `UT-RNK`, `G-2`, `G-10`          |
+| **"Indoor air quality hacks"**         | AHAM purifier sizing (eACH), single-zone mass balance indoor model, airing advisor     | `/home`                               | `UT-IND`, `UT-PUR`, `G-4`, `G-7` |
+| **"Sustainable alternatives"**         | Cleaner commute shifts, ride-sharing, heating/biomass alternatives with trade-off gate | `/switch`                             | `UT-EMI`, `G-6`, `ET-05`         |
+| **"Tailored to their location"**       | Open-Meteo CAMS forecast by coordinates (rounded to 0.1°), Place Picker                | TopBar, `/setup`, `/today`            | `UT-TIM`, `ET-02`                |
+| **"And lifestyle"**                    | Commute distance, cooking fuel, heating type, schedule flexibility                     | `/setup`, `/switch`                   | `UT-RNK`, `ET-02`                |
+| **"Clearly explaining direct impact"** | Inhaled dose proxy (µg PM2.5) before/after, emissions avoided, "How we calculated"     | `/impact`                             | `UT-EXP`, `G-5`, `CT-IMP`        |
 
 ---
 
 ## 2. Core Pillars & Architecture
 
 ### Numbers from Engines, Words from AI
+
 SmogGuard enforces a strict architectural boundary:
+
 - **Engines Calculate:** Deterministic, peer-reviewed pure TypeScript functions calculate AQI, outdoor windows, indoor mass balance, purifier sizing, inhaled dose, and emissions.
 - **AI Explains:** Google Gemini generates grounded natural-language explanations around computed numbers using verified evidence cards (`[B-01]` to `[B-30]`).
 - **Claims Guard (CG-1 to CG-8):** Built-in safety guards immediately catch emergency symptoms (e.g., chest pain, respiratory distress) or medical inquiries, bypass the model, and display emergency medical directives.
 - **Zero-Dependency Fallback:** If AI is offline, disabled, or rate-limited, deterministic templates provide complete guidance with zero interruption.
 
 ### Local-First & Privacy Preserving
+
 - **No Accounts, No Tracking:** Household data, room dimensions, and settings stay in `localStorage` on the user's device.
 - **Location Privacy:** Geographic coordinates are truncated to 0.1° (~10 km) before querying Open-Meteo; exact coordinates never leave the browser.
 - **PII Redaction:** Any personal information (names, phone numbers, emails, addresses) is tokenized before transmission to the `/api/ai` endpoint.
@@ -73,7 +76,7 @@ SmogGuard enforces a strict architectural boundary:
 5. **Impact (`/impact`):**
    - Two-track accountability: **Your Air** (inhaled particulate dose in µg PM2.5) vs **The City's Air** (kg CO₂e avoided).
    - Before vs After dose reduction bar charts across family members.
-   - Scientific scale statement: *"One home cannot clean a city's air. What you can change is what you breathe and what is emitted nearby."*
+   - Scientific scale statement: _"One home cannot clean a city's air. What you can change is what you breathe and what is emitted nearby."_
    - Weekly action ledger.
 
 ---
@@ -88,7 +91,7 @@ npm run test:golden
 
 ```text
 ========================================================
-   SMOGGUARD GOLDEN TEST VECTOR VERIFICATION SUITE       
+   SMOGGUARD GOLDEN TEST VECTOR VERIFICATION SUITE
 ========================================================
 
 [G-1] AQI & Category Verification (UT-AQI)      -> PASSED
@@ -110,10 +113,12 @@ RESULTS: 66 PASSED, 0 FAILED
 ## 5. Getting Started
 
 ### Prerequisites
+
 - Node.js 18+ (tested on Node 20 and Node 24)
 - npm or yarn
 
 ### Installation
+
 ```bash
 git clone <repository-url>
 cd smogguard
@@ -121,20 +126,26 @@ npm install
 ```
 
 ### Environment Variables (Optional)
+
 Copy `.env.example` to `.env.local` if you wish to enable live Gemini AI queries:
+
 ```bash
 GEMINI_API_KEY=your_google_ai_studio_api_key
 GEMINI_MODEL=gemini-2.5-flash
 ```
-*Note: If no API key is provided, SmogGuard runs 100% deterministically using built-in templates.*
+
+_Note: If no API key is provided, SmogGuard runs 100% deterministically using built-in templates._
 
 ### Running Locally
+
 ```bash
 npm run dev
 ```
+
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Running Production Build
+
 ```bash
 npm run build
 npm run start

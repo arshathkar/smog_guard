@@ -1,6 +1,6 @@
 import { EMERGENCY_REPLY, type GuardCheckResult } from "@/ai/guard/types";
 
-export const EMERGENCY_PHRASES = [
+const EMERGENCY_PHRASES = [
   "chest pain",
   "pain in my chest",
   "chest tightness",

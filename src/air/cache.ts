@@ -10,9 +10,9 @@ interface CacheEntry {
 
 const cache = new Map<string, CacheEntry>();
 
-export const CACHE_FRESH_MS = 3 * 3600_000;
-export const CACHE_STALE_MS = 6 * 3600_000;
-export const CACHE_TOO_OLD_MS = 36 * 3600_000;
+const CACHE_FRESH_MS = 3 * 3600_000;
+const CACHE_STALE_MS = 6 * 3600_000;
+const CACHE_TOO_OLD_MS = 36 * 3600_000;
 
 /** Round a coordinate to 0.1° (~10 km) for privacy and cache deduplication. */
 export function roundCoord(value: number): number {

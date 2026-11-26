@@ -53,13 +53,7 @@ export function CategoryChip({ category, showRange = true, className = "" }: Cat
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-sm font-semibold rounded-full ${config.chipClass} ${className}`}
     >
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 14 14"
-        aria-hidden="true"
-        className="shrink-0"
-      >
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" className="shrink-0">
         {config.shape}
       </svg>
       <span>{category}</span>

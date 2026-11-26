@@ -23,71 +23,90 @@ export interface WindowResult {
   state: "allowed" | "cleaner_hours_only" | "not_today";
 }
 
-/**
- * Find the best outdoor window for an activity.
- *
- * @param hourlyPM25     24 hourly PM2.5 values for this day
- * @param fromHour       Earliest start hour (e.g. 6)
- * @param toHour         Latest end hour (e.g. 20)
- * @param durationHours  Duration in hours (e.g. 0.75 for 45 min)
- * @param isSensitive    Is the member sensitive?
- * @param activity       Activity class
- */
-export function findWindow(
-  hourlyPM25: number[],
-  fromHour: number,
+export interface FindWindowOptions {
+  fromHour: number;
+  toHour: number;
+  durationHours: number;
+  isSensitive: boolean;
+  activity: ActivityClass;
+}
+
+type LegacyWindowTail = [
   toHour: number,
   durationHours: number,
   isSensitive: boolean,
   activity: ActivityClass,
+];
+
+function evaluateWindowSlot(
+  values: number[],
+  isSensitive: boolean,
+  activity: ActivityClass,
+): { mean: number; allowed: boolean } {
+  const mean = values.reduce((a, b) => a + b, 0) / values.length;
+  const allowed = values.every((pm25) => {
+    const cat = categoryFromRaw(subIndexPM25(pm25));
+    return isActivityAllowed(activity, getAdviceLevel(cat, isSensitive));
+  });
+  return { mean, allowed };
+}
+
+function deriveWindowState(allowedCount: number, totalSlots: number): WindowResult["state"] {
+  if (allowedCount >= totalSlots && totalSlots > 0) return "allowed";
+  if (allowedCount > 0) return "cleaner_hours_only";
+  return "not_today";
+}
+
+function resolveWindowOpts(
+  fromOrOptions: number | FindWindowOptions,
+  legacy: LegacyWindowTail | [],
+): FindWindowOptions {
+  if (typeof fromOrOptions === "object") return fromOrOptions;
+  return {
+    fromHour: fromOrOptions,
+    toHour: legacy[0] ?? 20,
+    durationHours: legacy[1] ?? 1,
+    isSensitive: legacy[2] ?? false,
+    activity: legacy[3] ?? "prolonged_light",
+  };
+}
+
+/**
+ * Find the best outdoor activity window from 24 hourly PM2.5 concentrations (µg/m³).
+ * Units: hours in [0..24], fractional durations rounded up via `Math.ceil`.
+ * Edge cases: sets `bestHour = null` and falls back to `leastBadHour` when no slot meets allowed thresholds.
+ */
+export function findWindow(
+  hourlyPM25: number[],
+  fromOrOptions: number | FindWindowOptions,
+  ...legacy: LegacyWindowTail | []
 ): WindowResult {
-  const durationCeil = Math.ceil(durationHours);
+  const opts = resolveWindowOpts(fromOrOptions, legacy);
+  const durationCeil = Math.ceil(opts.durationHours);
   const allowedHours: number[] = [];
-  let leastBadHour = fromHour;
+  let leastBadHour = opts.fromHour;
   let leastBadMean = Infinity;
-  const totalSlots = toHour - fromHour - durationCeil + 1;
-
-  for (let s = fromHour; s + durationCeil <= toHour; s++) {
-    const windowValues = hourlyPM25.slice(s, s + durationCeil);
-    const mean = windowValues.reduce((a, b) => a + b, 0) / windowValues.length;
-
-    // Check if every hour in the window is allowed for this activity
-    const allAllowed = windowValues.every((pm25) => {
-      const raw = subIndexPM25(pm25);
-      const cat = categoryFromRaw(raw);
-      const level = getAdviceLevel(cat, isSensitive);
-      return isActivityAllowed(activity, level);
-    });
-
-    if (allAllowed) {
-      allowedHours.push(s);
-    }
-
-    if (mean < leastBadMean) {
-      leastBadMean = mean;
-      leastBadHour = s;
-    }
-  }
-
-  // Find best allowed hour (lowest mean)
   let bestHour: number | null = null;
   let bestMean: number | null = null;
-  for (const s of allowedHours) {
-    const windowValues = hourlyPM25.slice(s, s + durationCeil);
-    const mean = windowValues.reduce((a, b) => a + b, 0) / windowValues.length;
-    if (bestMean === null || mean < bestMean) {
-      bestMean = mean;
-      bestHour = s;
-    }
-  }
+  const totalSlots = opts.toHour - opts.fromHour - durationCeil + 1;
 
-  let state: WindowResult["state"];
-  if (allowedHours.length >= totalSlots && totalSlots > 0) {
-    state = "allowed";
-  } else if (allowedHours.length > 0) {
-    state = "cleaner_hours_only";
-  } else {
-    state = "not_today";
+  for (let s = opts.fromHour; s + durationCeil <= opts.toHour; s++) {
+    const slot = evaluateWindowSlot(
+      hourlyPM25.slice(s, s + durationCeil),
+      opts.isSensitive,
+      opts.activity,
+    );
+    if (slot.allowed) {
+      allowedHours.push(s);
+      if (bestMean === null || slot.mean < bestMean) {
+        bestMean = slot.mean;
+        bestHour = s;
+      }
+    }
+    if (slot.mean < leastBadMean) {
+      leastBadMean = slot.mean;
+      leastBadHour = s;
+    }
   }
 
   return {
@@ -96,7 +115,7 @@ export function findWindow(
     bestMean: bestMean !== null ? Math.round(bestMean) : null,
     leastBadHour,
     leastBadMean: Math.round(leastBadMean),
-    state,
+    state: deriveWindowState(allowedHours.length, totalSlots),
   };
 }
 
@@ -118,10 +137,7 @@ export interface VentilationResult {
  * @param hourlyPM25   Today's 24 outdoor PM2.5 values
  * @param indoorPM25   Today's 24 indoor PM2.5 values (central set)
  */
-export function ventilationAdvisor(
-  hourlyPM25: number[],
-  indoorPM25: number[],
-): VentilationResult {
+export function ventilationAdvisor(hourlyPM25: number[], indoorPM25: number[]): VentilationResult {
   // Find the lowest-PM2.5 hour between 12 and 15 (12:00 to 15:59)
   let bestHour = 12;
   let bestPM25 = hourlyPM25[12];

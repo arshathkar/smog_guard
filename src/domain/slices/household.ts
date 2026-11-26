@@ -3,10 +3,7 @@ import type { Community, Lifestyle, Member, Room } from "@/domain/schema";
 import { createId, type HouseholdSliceActions, type SmogGuardStore } from "@/domain/slices/types";
 import { DEFAULT_STATE } from "@/domain/slices/defaults";
 
-export type HouseholdSlice = Pick<
-  SmogGuardStore,
-  "members" | "rooms" | "lifestyle" | "community"
-> &
+export type HouseholdSlice = Pick<SmogGuardStore, "members" | "rooms" | "lifestyle" | "community"> &
   HouseholdSliceActions;
 
 /** Zustand slice for household members, rooms, lifestyle choices, and community config. */

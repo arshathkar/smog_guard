@@ -8,26 +8,26 @@ import type { Tightness } from "@/domain/schema";
 // ─── Parameters ─────────────────────────────────────────────────────
 
 /** Air exchange rate when windows are closed (per hour) */
-export const ACH_CLOSED: Record<Tightness, number> = {
+const ACH_CLOSED: Record<Tightness, number> = {
   tight: 0.35,
-  average: 0.60,
-  leaky: 1.20,
+  average: 0.6,
+  leaky: 1.2,
 };
 
 export type ParameterSet = "conservative" | "central" | "optimistic";
 
 interface SetParams {
-  P: number;          // penetration fraction
-  aMult: number;      // air-exchange multiplier
-  k: number;          // deposition rate (per hour)
+  P: number; // penetration fraction
+  aMult: number; // air-exchange multiplier
+  k: number; // deposition rate (per hour)
   openFactor: number; // window-open air-exchange factor
-  derate: number;     // purifier real-world derate
+  derate: number; // purifier real-world derate
 }
 
-export const PARAM_SETS: Record<ParameterSet, SetParams> = {
-  conservative: { P: 1.00, aMult: 1.5, k: 0.2, openFactor: 2, derate: 0.6 },
-  central:      { P: 0.85, aMult: 1.0, k: 0.3, openFactor: 3, derate: 0.8 },
-  optimistic:   { P: 0.80, aMult: 0.7, k: 0.4, openFactor: 4, derate: 0.9 },
+const PARAM_SETS: Record<ParameterSet, SetParams> = {
+  conservative: { P: 1.0, aMult: 1.5, k: 0.2, openFactor: 2, derate: 0.6 },
+  central: { P: 0.85, aMult: 1.0, k: 0.3, openFactor: 3, derate: 0.8 },
+  optimistic: { P: 0.8, aMult: 0.7, k: 0.4, openFactor: 4, derate: 0.9 },
 };
 
 // ─── Engine ─────────────────────────────────────────────────────────
@@ -35,57 +35,85 @@ export const PARAM_SETS: Record<ParameterSet, SetParams> = {
 export interface IndoorConfig {
   volumeM3: number;
   tightness: Tightness;
-  purifierCadr: number;   // 0 = no purifier
+  purifierCadr: number; // 0 = no purifier
 }
 
-/**
- * Simulate indoor PM2.5 hour-by-hour.
- *
- * @param outdoorPM25  Hourly outdoor PM2.5 array (length N)
- * @param windowOpenHours  Which hours-of-day (0–23) have windows open
- * @param purifierOnHours  Which hours-of-day (0–23) have purifier on
- * @param config  Room configuration
- * @param set     Parameter set name
- * @returns Array of hourly mean indoor PM2.5 (same length as outdoorPM25)
- */
-export function simulateIndoor(
-  outdoorPM25: number[],
-  windowOpenHours: ReadonlySet<number> | number[],
+export interface SimulateIndoorOptions {
+  windowOpenHours: ReadonlySet<number> | number[];
+  purifierOnHours: ReadonlySet<number> | number[];
+  config: IndoorConfig;
+  set: ParameterSet;
+}
+
+type SimulateLegacyTail = [
   purifierOnHours: ReadonlySet<number> | number[],
   config: IndoorConfig,
   set: ParameterSet,
-): number[] {
-  const params = PARAM_SETS[set];
+];
+
+interface HourlyModelCtx {
+  winSet: ReadonlySet<number>;
+  purSet: ReadonlySet<number>;
+  config: IndoorConfig;
+  params: SetParams;
+}
+
+function normalizeSimulateInputs(
+  optionsOrWindows: SimulateIndoorOptions | ReadonlySet<number> | number[],
+  legacyArgs: SimulateLegacyTail | [],
+): HourlyModelCtx {
+  if ("windowOpenHours" in optionsOrWindows) {
+    const { windowOpenHours, purifierOnHours, config, set } = optionsOrWindows;
+    return {
+      winSet: windowOpenHours instanceof Set ? windowOpenHours : new Set(windowOpenHours),
+      purSet: purifierOnHours instanceof Set ? purifierOnHours : new Set(purifierOnHours),
+      config,
+      params: PARAM_SETS[set],
+    };
+  }
+  const purHours = legacyArgs[0] ?? [];
+  const config = legacyArgs[1] ?? { volumeM3: 48, tightness: "average", purifierCadr: 0 };
+  const set: ParameterSet = legacyArgs[2] ?? "central";
+  return {
+    winSet: optionsOrWindows instanceof Set ? optionsOrWindows : new Set(optionsOrWindows),
+    purSet: purHours instanceof Set ? purHours : new Set(purHours),
+    config,
+    params: PARAM_SETS[set],
+  };
+}
+
+function computeHourSteadyState(
+  outdoorValue: number,
+  hourOfDay: number,
+  ctx: HourlyModelCtx,
+): { css: number; lambda: number } {
+  const { winSet, purSet, config, params } = ctx;
   const achBase = ACH_CLOSED[config.tightness] * params.aMult;
-  const winSet = windowOpenHours instanceof Set ? windowOpenHours : new Set(windowOpenHours);
-  const purSet = purifierOnHours instanceof Set ? purifierOnHours : new Set(purifierOnHours);
+  const a = winSet.has(hourOfDay) ? achBase * params.openFactor : achBase;
+  const q = purSet.has(hourOfDay) ? config.purifierCadr * params.derate : 0;
+  const lambda = a + params.k + q / config.volumeM3;
+  return { css: (params.P * a * outdoorValue) / lambda, lambda };
+}
 
-  // Initial concentration: steady state at hour 0's conditions
-  const h0 = 0 % 24;
-  const a0 = winSet.has(h0) ? achBase * params.openFactor : achBase;
-  const Q0 = purSet.has(h0) ? config.purifierCadr * params.derate : 0;
-  const lambda0 = a0 + params.k + Q0 / config.volumeM3;
-  let C = (params.P * a0 * outdoorPM25[0]) / lambda0;
-
+/**
+ * Simulate indoor PM2.5 hour-by-hour using a single-zone mass-balance differential model.
+ * Units: PM2.5 in µg/m³, room volume in m³, CADR in m³/h.
+ */
+export function simulateIndoor(
+  outdoorPM25: number[],
+  optionsOrWindows: SimulateIndoorOptions | ReadonlySet<number> | number[],
+  ...legacyArgs: SimulateLegacyTail | []
+): number[] {
+  const ctx = normalizeSimulateInputs(optionsOrWindows, legacyArgs);
+  const initial = computeHourSteadyState(outdoorPM25[0] ?? 0, 0, ctx);
+  let concentration = initial.css;
   const hourlyMeans: number[] = [];
 
   for (let i = 0; i < outdoorPM25.length; i++) {
-    const hourOfDay = i % 24;
-    const isOpen = winSet.has(hourOfDay);
-    const isPurOn = purSet.has(hourOfDay);
-
-    const a = isOpen ? achBase * params.openFactor : achBase;
-    const Q = isPurOn ? config.purifierCadr * params.derate : 0;
-    const lambda = a + params.k + Q / config.volumeM3;
-    const Css = (params.P * a * outdoorPM25[i]) / lambda;
-
+    const { css, lambda } = computeHourSteadyState(outdoorPM25[i], i % 24, ctx);
     const expTerm = Math.exp(-lambda);
-    // Mean concentration over this hour
-    const mean = Css + ((C - Css) * (1 - expTerm)) / lambda;
-    // End-of-hour concentration (starting point for next hour)
-    C = Css + (C - Css) * expTerm;
-
-    hourlyMeans.push(mean);
+    hourlyMeans.push(css + ((concentration - css) * (1 - expTerm)) / lambda);
+    concentration = css + (concentration - css) * expTerm;
   }
 
   return hourlyMeans;
@@ -102,7 +130,13 @@ export function simulateIndoorAllSets(
   config: IndoorConfig,
 ): Record<ParameterSet, number[]> {
   return {
-    conservative: simulateIndoor(outdoorPM25, windowOpenHours, purifierOnHours, config, "conservative"),
+    conservative: simulateIndoor(
+      outdoorPM25,
+      windowOpenHours,
+      purifierOnHours,
+      config,
+      "conservative",
+    ),
     central: simulateIndoor(outdoorPM25, windowOpenHours, purifierOnHours, config, "central"),
     optimistic: simulateIndoor(outdoorPM25, windowOpenHours, purifierOnHours, config, "optimistic"),
   };
