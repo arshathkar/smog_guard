@@ -113,7 +113,6 @@ export function BottomNav() {
   return (
     <nav
       className="fixed bottom-0 left-0 right-0 z-50 glass-strong border-t border-[var(--glass-border)] safe-area-bottom"
-      role="tablist"
       aria-label="Main navigation"
     >
       <div className="flex items-center justify-around max-w-lg mx-auto">
@@ -123,8 +122,7 @@ export function BottomNav() {
             <Link
               key={tab.href}
               href={tab.href}
-              role="tab"
-              aria-selected={isActive}
+              aria-current={isActive ? "page" : undefined}
               className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-3 min-w-[64px] min-h-[48px] transition-all duration-200 ${
                 isActive
                   ? "text-[var(--brand)] font-bold scale-105"
@@ -133,7 +131,12 @@ export function BottomNav() {
             >
               {tab.icon}
               <span className="text-[11px] leading-tight">{tab.label}</span>
-              {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand)] mt-0.5" />}
+              {isActive && (
+                <span
+                  className="w-1.5 h-1.5 rounded-full bg-[var(--brand)] mt-0.5"
+                  aria-hidden="true"
+                />
+              )}
             </Link>
           );
         })}

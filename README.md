@@ -174,18 +174,18 @@ SmogGuard enforces static analysis, dependency hygiene, formatting, deterministi
 
 ### Scripts
 
-| Script                  | Purpose                                                                                                                                 |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run verify`        | Full CI gate: `tsc`, `lint`, `format:check`, `knip`, `lint:circular`, `lint:dup`, `test:coverage`, `build`                              |
-| `npm run lint`          | ESLint with `--max-warnings 0` (complexity `<= 10`, max lines `<= 250`, function lines `<= 60`, params `<= 4`, engine layer boundaries) |
-| `npm run format:check`  | Prettier formatting check across the repo                                                                                               |
-| `npm run knip`          | Detects unused files, exports, and dependencies                                                                                         |
-| `npm run lint:circular` | `madge --circular --extensions ts,tsx src` circular import check                                                                        |
-| `npm run lint:dup`      | `jscpd src` clone detection (`3%` threshold)                                                                                            |
-| `npm run test`          | Runs all 75 Golden Vectors (`npm run test:golden`) plus all 14 Vitest suites                                                            |
-| `npm run test:golden`   | Runs the 10-scenario PRD Golden Vector suite (`tests/golden-vectors.test.ts`)                                                           |
-| `npm run test:coverage` | Runs Golden Vectors + Vitest with V8 coverage thresholds (`>= 80%` overall, `>= 95%` on `src/engines` and `src/ai`)                     |
-| `npm run test:e2e`      | Playwright + `@axe-core/playwright` WCAG 2.1 A/AA checks across all 9 routes, dark mode, modals, setup tabs & security headers          |
+| Script                  | Purpose                                                                                                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run verify`        | Full CI gate: `tsc`, `lint`, `format:check`, `knip`, `lint:circular`, `lint:dup`, `test:coverage`, `build`                                                                   |
+| `npm run lint`          | ESLint with `--max-warnings 0` (complexity `<= 10`, max lines `<= 250`, function lines `<= 60`, params `<= 4`, engine layer boundaries)                                      |
+| `npm run format:check`  | Prettier formatting check across the repo                                                                                                                                    |
+| `npm run knip`          | Detects unused files, exports, and dependencies                                                                                                                              |
+| `npm run lint:circular` | `madge --circular --extensions ts,tsx src` circular import check                                                                                                             |
+| `npm run lint:dup`      | `jscpd src` clone detection (`3%` threshold)                                                                                                                                 |
+| `npm run test`          | Runs all 75 Golden Vectors (`npm run test:golden`) plus all 18 Vitest suites                                                                                                 |
+| `npm run test:golden`   | Runs the 10-scenario PRD Golden Vector suite (`tests/golden-vectors.test.ts`)                                                                                                |
+| `npm run test:coverage` | Runs Golden Vectors + Vitest with V8 coverage thresholds (`>= 80%` overall, `>= 95%` on `src/engines` and `src/ai`)                                                          |
+| `npm run test:e2e`      | Playwright + `@axe-core/playwright` WCAG 2.1 A/AA checks across all 9 routes, dark mode, modals, setup tabs, security headers, skip-link, aria-current, and CSP verification |
 
 ### Before / After Quality Comparison
 
@@ -194,8 +194,8 @@ SmogGuard enforces static analysis, dependency hygiene, formatting, deterministi
 | Lint problems (`eslint`)   | 17 (`3` errors, `14` warnings)               | `0` (`eslint . --max-warnings 0`)                                                 |
 | Longest file (`src/`)      | `765` lines (`src/app/(app)/setup/page.tsx`) | `248` lines (`src/ai/fallback.ts`; max `.tsx` component is `143` lines)           |
 | Code duplication (`jscpd`) | Not configured                               | `0.00%` (`0` clones across `135` files / `11,499` lines)                          |
-| Line coverage (V8)         | None (`0%`)                                  | `84.89%` overall · `98.42%` `src/engines` · `96.77%` `src/ai`                     |
-| Automated tests            | `1` file (`66` golden-vector assertions)     | `16` files (`75` golden vectors + `55` Vitest tests + `12` Playwright/axe checks) |
+| Line coverage (V8)         | None (`0%`)                                  | `85.34%` overall · `98.42%` `src/engines` · `96.77%` `src/ai`                     |
+| Automated tests            | `1` file (`66` golden-vector assertions)     | `20` files (`75` golden vectors + `81` Vitest tests + `17` Playwright/axe checks) |
 
 ---
 

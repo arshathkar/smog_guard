@@ -62,7 +62,7 @@ describe("Landing, Today, Home, Switch, and About screens", () => {
       </>,
     );
     expect(screen.getByText(/Strong container/)).toBeInTheDocument();
-    expect(screen.getByRole("tablist", { name: /Main navigation/i })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: /Main navigation/i })).toBeInTheDocument();
   });
 
   it("renders TodayPage and handles calibration form and member selection", () => {
